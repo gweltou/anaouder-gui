@@ -17,13 +17,13 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 
-import copy
 import hashlib
 import json
 import logging
 import os
+import threading
 from datetime import datetime
-from functools import lru_cache
+from functools import lru_cache, wraps
 from pathlib import Path
 
 import numpy as np
@@ -73,6 +73,14 @@ def calculate_fingerprint(file_path: Path) -> Fingerprint:
     return sha256_hash.hexdigest()
 
 
+def _locked(method):
+    """Run the method while holding the cache lock"""
+    @wraps(method)
+    def wrapper(self, *args, **kwargs):
+        with self._lock:
+            return method(self, *args, **kwargs)
+    return wrapper
+
 
 class CacheSystem:
     """
@@ -116,9 +124,9 @@ class CacheSystem:
 
         self._media_cache_dirty = False # True when the db has unsaved changes
         self._doc_cache_dirty = False
+        self._lock = threading.RLock()
 
         cache_dir = get_cache_directory()
-
         self.transcriptions_dir = cache_dir / "transcriptions"
         self.waveforms_dir = cache_dir / "waveforms"
         self.scenes_dir = cache_dir / "scenes"
@@ -143,6 +151,7 @@ class CacheSystem:
         return self.scenes_dir / f"{fingerprint}.tsv"
 
 
+    @_locked
     def _load_root_cache(self) -> None:
         # Media file cache, indexed by audio fingerprint
         log.info("Loading media cache")
@@ -190,6 +199,7 @@ class CacheSystem:
             self.doc_cache = {}
 
 
+    @_locked
     def _save_root_cache_to_disk(self) -> None:
         """ Save cache root files to disk in jsonl format """
         if self._media_cache_dirty:
@@ -225,13 +235,14 @@ class CacheSystem:
                 log.error(f"Error: Couln't save document cache to disk ({e})")
 
 
+    @_locked
     def get_media_metadata(self, media_path: Path) -> dict:
         """
         Get cached metadata (except waveform) for media file and update access time
         The waveform is never present in returned dictionary
         You must call the 'get_waveform' method instead
         """
-        if not media_path:
+        if not media_path.exists():
             return {}
 
         fingerprint = calculate_fingerprint(media_path)
@@ -244,13 +255,16 @@ class CacheSystem:
             self._media_cache_dirty = True
             # self._save_root_cache_to_disk()
 
-            return metadata
+            return dict(metadata)
 
         return {}
 
 
-    def update_media_metadata(self, media_path: Path, metadata: dict = {}) -> None:
-        """Update given metadata fields and save updated metadata on disk"""
+    @_locked
+    def update_media_metadata(self, media_path: Path, metadata: dict | None = None) -> None:
+        """Update given metadata fields and save updated metadata on disk."""
+        metadata = dict(metadata) if metadata else {}
+
         log.info(f"Update media metadata cache for {media_path}")
         log.debug(f"{metadata=}")
         fingerprint = calculate_fingerprint(media_path)
@@ -267,6 +281,7 @@ class CacheSystem:
         self._save_root_cache_to_disk()
 
 
+    @_locked
     def get_doc_metadata(self, file_path: Path) -> dict:
         """Get cached metadata for document file and update access time."""
 
@@ -281,6 +296,7 @@ class CacheSystem:
         return {}
 
 
+    @_locked
     def update_doc_metadata(self, file_path: Path, metadata: dict) -> None:
         file_path = file_path.absolute()
         metadata["last_access"] = datetime.now().timestamp()
@@ -290,6 +306,7 @@ class CacheSystem:
         self._save_root_cache_to_disk()
 
 
+    @_locked
     def get_media_transcription(self, file_path: Path) -> list[tuple] | None:
         fingerprint = calculate_fingerprint(file_path)
 
@@ -356,6 +373,7 @@ class CacheSystem:
         self.update_media_metadata(media_path)
 
 
+    @_locked
     def append_media_transcription(self, media_path: Path, tokens: list):
         log.debug(f"append_media_transcription({media_path=}, {tokens=})")
         fingerprint = calculate_fingerprint(media_path)
@@ -455,5 +473,5 @@ class CacheSystem:
 
 
 
-# Global cache system instance
+# Global cache system singleton instance
 cache = CacheSystem()
