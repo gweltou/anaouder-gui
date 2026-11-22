@@ -1,6 +1,8 @@
 # CHANGELOG
 
-## [Unreleased]
+## [1.2.1]
+
+* Updated missing translations
 
 ## [1.2] 2026-11-21
 

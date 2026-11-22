@@ -63,7 +63,10 @@ class CreateNewEmptyUtteranceCommand(QUndoCommand):
         self.text_widget = text_widget
         self.waveform_widget = waveform_widget
         self.segment = segment
-        self.segment_id = segment_id or self.document_controller.getNewSegmentId()
+        self.segment_id = (
+            segment_id if segment_id is not None
+            else self.document_controller.getNewSegmentId()
+        )
         self.prev_cursor = self.text_widget.getCursorState()
 
     def undo(self):

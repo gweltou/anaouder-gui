@@ -594,12 +594,13 @@ class TranscriptionService(QObject):
         self._thread.start()
 
     @Slot(str)
-    def loadModel(self, model_name) -> None:
-        self.load_model.emit(model_name)
+    def loadModel(self, model_name: str) -> None:
+        if model_name:
+            self.load_model.emit(model_name)
 
     @Slot(str, float, bool)
     def transcribeFile(
-        self, file_path: str, start_time: float, is_hidden: Optional[bool] = None
+        self, file_path: str, start_time: float, is_hidden: bool | None = None
     ) -> None:
         self.start_file_transcription.emit(file_path, start_time, is_hidden)
 

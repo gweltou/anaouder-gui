@@ -126,7 +126,7 @@ class AdaptUtterancesDialog(QDialog):
 
         self.en_apostrophe_radiobtn = QRadioButton()
 
-        en_html = self.tr("<span style='font-size: 16pt; font-weight: bold;'>’</span> → <span style='font-size: 16pt; font-weight: bold;'>'</span>")
+        en_html = "<span style='font-size: 16pt; font-weight: bold;'>’</span> → <span style='font-size: 16pt; font-weight: bold;'>'</span>"
         self.en_label = QLabel(en_html)
         self.en_label.mousePressEvent = lambda event: self.en_apostrophe_radiobtn.setChecked(True)
 
@@ -140,7 +140,7 @@ class AdaptUtterancesDialog(QDialog):
 
         self.fr_apostrophe_radiobtn = QRadioButton()
 
-        fr_html = self.tr("<span style='font-size: 16pt; font-weight: bold;'>'</span> → <span style='font-size: 16pt; font-weight: bold;'>’</span>")
+        fr_html = "<span style='font-size: 16pt; font-weight: bold;'>'</span> → <span style='font-size: 16pt; font-weight: bold;'>’</span>"
         self.fr_label = QLabel(fr_html)
         self.fr_label.mousePressEvent = lambda event: self.fr_apostrophe_radiobtn.setChecked(True)
 
@@ -394,8 +394,7 @@ def convert_apostrophes(
         text_widget: TextEditWidget,
         undo_stack: QUndoStack
     ) -> None:
-    """
-    Change apostrophe type (fr/en) in given QTextBlock(s)
+    """Change apostrophe type (fr/en) in given QTextBlock(s).
 
     Args:
         apostrophe_type (str): 'fr' or 'en'
