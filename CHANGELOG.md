@@ -1,9 +1,11 @@
 # CHANGELOG
 
-## [1.2.1]
+## [1.2.1] Unreleased
 
 * Updated missing translations
 * Can now open more common audio and video files
+* Fixed and normalized CI workflow files in a single file
+* Added Linux AppImage published with each release
 
 ## [1.2] 2026-11-21
 

@@ -13,3 +13,5 @@ examples/
 anaouder_app.log
 *.egg-info/
 .coverage
+*.AppImage
+*.AppImage.part

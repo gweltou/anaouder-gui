@@ -1,0 +1,143 @@
+name: Build and release
+
+# Builds every platform with its script in building/ (the same scripts are used locally).
+# Each script writes the files to publish in dist/release/ and the other outputs in dist/extra/.
+# On a v* tag, a single job publishes all of dist/release/ as a GitHub release.
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: '3.12'
+  DEBUG: 'False'
+
+jobs:
+  version:
+    name: Check version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the version from pyproject.toml
+        id: version
+        # File names use the pyproject.toml version, so a mismatched tag would publish wrong names
+        run: |
+          VERSION=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF_NAME#v}" != "$VERSION" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match pyproject.toml version $VERSION"
+            exit 1
+          fi
+          echo "Building version $VERSION"
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x86_64
+            # An AppImage only runs on systems whose glibc is at least as recent as the build
+            # system's: build on the oldest supported runner
+            runner: ubuntu-22.04
+            script: building/Linux/build_linux_appimage.sh
+          - target: macOS-arm64
+            runner: macos-15
+            script: building/macOS/build_macos_pkg.sh
+          - target: macOS-x86_64
+            runner: macos-15-intel
+            script: building/macOS/build_macos_pkg.sh
+          - target: windows-x86_64
+            runner: windows-latest
+            script: building/Windows/build_windows.sh
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+
+      - name: Install system dependencies (Linux)
+        # Qt's xcb platform plugin links against these; PyInstaller bundles them when found
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-keysyms1 \
+            libxcb-shape0 libxcb-xinerama0
+
+      - name: Install Inno Setup (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          if [ ! -x "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" ]; then
+            choco install innosetup -y --no-progress
+          fi
+
+      - name: Build
+        run: bash ${{ matrix.script }}
+
+      - name: Upload release files
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-${{ matrix.target }}
+          path: dist/release/*
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload other build outputs
+        uses: actions/upload-artifact@v7
+        with:
+          name: extra-${{ matrix.target }}
+          path: dist/extra/*
+          if-no-files-found: ignore
+          retention-days: 30
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write  # Needed to create the GitHub release
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@v8
+        with:
+          pattern: release-*
+          path: release
+          merge-multiple: true
+
+      - name: List release files
+        run: ls -l release
+
+      - name: Create release
+        uses: softprops/action-gh-release@v3
+        with:
+          name: Anaouder ${{ needs.version.outputs.version }}
+          files: release/*
+          fail_on_unmatched_files: true
+          draft: false
+          prerelease: false

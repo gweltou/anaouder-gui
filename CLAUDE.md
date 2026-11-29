@@ -18,7 +18,7 @@ pytest tests/test_commands.py::test_name   # single test
 
 - Tests import `anaouder.*` and instantiate Qt objects (e.g. `MainWindow`, `QApplication`), so they need a Qt platform (use `QT_QPA_PLATFORM=offscreen` headless). `test_*.wav/.m4a/.srt/.eaf/.ali` in `tests/` are fixtures.
 - Translations: edit `translations/anaouder_{br,fr}.ts`, then compile to `.qm` (see `docs/internationalization.txt` for the `pyside6-lupdate` / `pyside6-lrelease` commands).
-- Packaging: PyInstaller spec (`anaouder.spec`), `build_macos-x86.sh`, `building/`. `main.py` handles the `sys._MEIPASS` case to locate bundled static ffmpeg. User-facing release notes go in `CHANGELOG.md` under `[Unreleased]`.
+- Packaging: PyInstaller spec (`anaouder.spec`) and one build script per platform in `building/<platform>/` (sharing `building/common.sh`; outputs to publish go in `dist/release/`). CI: `.github/workflows/build.yml` runs those scripts and publishes a GitHub release on `v*` tags (the tag must match the `pyproject.toml` version). `main.py` handles the `sys._MEIPASS` case to locate bundled static ffmpeg. User-facing release notes go in `CHANGELOG.md` under `[Unreleased]`.
 
 ## Architecture
 

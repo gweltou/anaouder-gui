@@ -11,7 +11,7 @@
 
 ; The version must be passed on the command line, e.g.
 ;   ISCC.exe /DMyAppVersion=1.2.3 anaouder_installer.iss
-; (the CI workflow reads it from pyproject.toml or the git tag)
+; (building/Windows/build_windows.sh reads it from pyproject.toml)
 #ifndef MyAppVersion
   #error "MyAppVersion is not defined: pass /DMyAppVersion=x.y.z to ISCC"
 #endif
@@ -42,9 +42,9 @@ LicenseFile={#RootDir}\LICENSE
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=dialog
 
-; This creates "Anaouder-1.1_win64_Setup.exe"
-OutputBaseFilename=Anaouder-{#MyAppVersion}_win64_Setup
-OutputDir=Output
+; This creates "dist\release\Anaouder-1.2.3-windows-x86_64-setup.exe"
+OutputBaseFilename=Anaouder-{#MyAppVersion}-windows-x86_64-setup
+OutputDir={#RootDir}\dist\release
 
 Compression=lzma
 SolidCompression=yes
