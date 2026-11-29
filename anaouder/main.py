@@ -95,7 +95,6 @@ from anaouder.settings import (
     DIAL_SIZE,
     FFMPEG_SCENE_DETECTOR_THRESHOLD,
     FUTURE,
-    # RECENT_FILES_LIMIT,
     STATUS_BAR_TIMEOUT,
     SUBTITLES_CPS,
     SUBTITLES_MARGIN_SIZE,
@@ -1175,7 +1174,7 @@ class MainWindow(QMainWindow):
         logger.debug(f"onOpenFile({file_path!s})")
 
         supported_filter = f"Supported files ({' '.join(['*' + fmt for fmt in ALL_COMPATIBLE_FORMATS])})"
-        media_filter = f"Audio files ({' '.join(['*' + fmt for fmt in MEDIA_FORMATS])})"
+        media_filter = f"Media files ({' '.join(['*' + fmt for fmt in MEDIA_FORMATS])})"
 
         if file_path is None:
             # Open a File dialog window

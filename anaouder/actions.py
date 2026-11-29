@@ -170,7 +170,7 @@ class ActionManager(QObject):
 
         self.export_audio_segments = QAction(self.tr("&Audio segments"), self)
         self.export_audio_segments.setStatusTip(
-            self.tr("Export audio segments as individual audio files")
+            self.tr("Export audio segments as individual audio or video files")
         )
         self.export_audio_segments.triggered.connect(
             self.export_audio_segments_resquested.emit
