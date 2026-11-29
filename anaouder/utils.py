@@ -38,7 +38,20 @@ LINE_BREAK = "\u2028"
 PUNCTUATION = r'.?!,‚;:«»“”"()[]{}<>/\…–—-_~^•'
 STOP_CHARS = PUNCTUATION + " \t\u2028"
 
-MEDIA_FORMATS = (".mp3", ".wav", ".m4a", ".ogg", ".mp4", ".mkv", ".webm", ".mov")
+AUDIO_FORMATS = (
+    ".mp3", ".wav", ".m4a",
+    ".ogg", ".opus", ".flac",
+    ".aac", ".aif", ".aiff",
+    ".wma", ".amr"
+)
+VIDEO_FORMATS = (
+    ".mp4", ".mkv", ".webm",
+    ".mov", ".mxf", ".avi",
+    ".m4v", ".mts", ".m2ts",
+    ".ts", ".mpg", ".mpeg",
+    ".wmv", ".3gp"
+)
+MEDIA_FORMATS = AUDIO_FORMATS + VIDEO_FORMATS
 DOCUMENT_FORMATS = (".ali", ".seg", ".split", ".srt", ".eaf")
 ALL_COMPATIBLE_FORMATS = MEDIA_FORMATS + DOCUMENT_FORMATS
 SUBTITLES_FILE_FORMATS = (".srt",)

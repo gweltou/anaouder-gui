@@ -3,6 +3,7 @@
 ## [1.2.1]
 
 * Updated missing translations
+* Can now open more common audio and video files
 
 ## [1.2] 2026-11-21
 

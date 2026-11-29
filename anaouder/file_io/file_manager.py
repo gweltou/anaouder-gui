@@ -366,17 +366,22 @@ class FileManager(QObject):
         """Search for a media file with the same basename.
 
         Args:
-            folder: Directory to search in
-            basename: Filename without extension
+            file_path: Path of the ALI file
 
         Returns:
             Full path to media file if found, None otherwise
         """
-        for ext in MEDIA_FORMATS:
-            media_path = file_path.with_suffix(ext)
-            if media_path.exists():
-                logger.debug(f"Found associated media: {media_path!s}")
-                return media_path
+        stem = file_path.stem.lower()
+        try:
+            for file in file_path.parent.iterdir():
+                if not file.is_file():
+                    continue
+                if file.stem.lower() == stem and file.suffix.lower() in MEDIA_FORMATS:
+                    logger.debug(f"Found associated media: {file!s}")
+                    return file
+        except OSError as e:
+            logger.warning(f"Cannot list {file_path.parent!s}: {e}")
+            return None
 
         logger.debug("No associated media file found")
         return None
