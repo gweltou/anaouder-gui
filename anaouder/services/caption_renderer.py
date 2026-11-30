@@ -16,7 +16,7 @@ from anaouder.services.aligner import align_text_with_vosk_tokens
 from anaouder.services.logger import logger
 from anaouder.services.task import TaskWorker
 from anaouder.ui.text_widget import LINE_BREAK
-from anaouder.utils import find_system_fonts, get_audiofile_info
+from anaouder.utils import find_system_fonts, get_media_info
 
 
 class CaptionRenderer:
@@ -138,9 +138,9 @@ class CaptionRenderer:
             self.fps = media_metadata.get("fps", self.DEFAULT_FPS)
 
             # Getting frame resolution
-            audiofile_info = get_audiofile_info(str(media_path))
-            width = audiofile_info.get("width", self.DEFAULT_WIDTH)
-            height = audiofile_info.get("height", self.DEFAULT_HEIGHT)
+            media_info = get_media_info(str(media_path))
+            width = media_info.width or self.DEFAULT_WIDTH
+            height = media_info.height or self.DEFAULT_HEIGHT
             self.frame_size = (width, height)
         else:
             # Default parameters

@@ -67,9 +67,12 @@ def get_binaries():
             "`python -c \"import static_ffmpeg; static_ffmpeg.add_paths()\"` first."
         )
 
+    # Only ffmpeg is bundled (ffprobe isn't used by the app)
+    ffmpeg_exe = "ffmpeg.exe" if platform.system() == "Windows" else "ffmpeg"
+
     return [
         (os.path.join(get_package_dir("vosk"), libvosk), "vosk"),
-        (os.path.join(ffmpeg_dir, "*"), f"static_ffmpeg/bin/{ffmpeg_platform}"),
+        (os.path.join(ffmpeg_dir, ffmpeg_exe), f"static_ffmpeg/bin/{ffmpeg_platform}"),
     ]
 
 
@@ -109,6 +112,16 @@ a = Analysis(
     excludes=[],
     noarchive=False,
 )
+
+if platform.system() == "Linux":
+    # Use the host's C++ runtime instead of the build machine's one.
+    # The host's system libraries loaded at runtime (VA-API video drivers, Mesa/EGL...)
+    # may need a newer libstdc++ than the one of the (older) build machine:
+    # bundling it breaks them, and video playback segfaults.
+    # The host's libstdc++ is backward compatible, and always recent enough
+    # since the host must already have a glibc at least as recent as the build machine's.
+    LINUX_HOST_LIBS = ("libstdc++.so.6", "libgcc_s.so.1")
+    a.binaries = [b for b in a.binaries if os.path.basename(b[0]) not in LINUX_HOST_LIBS]
 
 pyz = PYZ(a.pure)
 
@@ -173,7 +186,7 @@ else:
     splash_image = Image.open("icons/anaouder_splash.png", 'r')
     draw = ImageDraw.Draw(splash_image)
     draw.text(
-        (splash_image.width - 32, 2),
+        (splash_image.width - 38, 2),
         f"v{__version__}",
         font = ImageFont.load_default(14),
         fill = "#000000",

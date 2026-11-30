@@ -113,12 +113,12 @@ from anaouder.transcriber import TranscriptionService
 from anaouder.ui.about_dialog import AboutDialog
 from anaouder.ui.dialogs import Prompts
 from anaouder.ui.icons import IconWidget, icons, loadIcons, switchIconTheme
-from anaouder.ui.toolbar_button import ToolbarButton
 from anaouder.ui.parameters_dialog import ParametersDialog
 from anaouder.ui.text_highlighter import Highlighter
 from anaouder.ui.text_widget import TextEditWidget
 from anaouder.ui.theme import theme
 from anaouder.ui.timecode_display import TimecodeWidget
+from anaouder.ui.toolbar_button import ToolbarButton
 from anaouder.ui.video_widget import VideoWidget
 from anaouder.ui.waveform.waveform_widget import WaveformWidget
 
@@ -129,7 +129,8 @@ from anaouder.utils import (
     LINE_BREAK,
     MEDIA_FORMATS,
     SUBTITLES_FILE_FORMATS,
-    get_audiofile_info,
+    MediaInfo,
+    get_media_info,
     get_resource_path,
     sec2hms,
 )
@@ -1427,40 +1428,19 @@ class MainWindow(QMainWindow):
         print(media_metadata)
 
         try:
-            audiofile_info = get_audiofile_info(str(media_path))
-            print(f"{audiofile_info=}")
+            media_info = get_media_info(str(media_path))
+            logger.debug(f"{media_info=}")
         except Exception as e:
             logger.error(f"{app_strings.TR_ERROR_CANT_READ_FILE} '{media_path}'")
             logger.debug(str(e))
-            audiofile_info = {}
+            media_info = MediaInfo()
 
-        if not "fps" in media_metadata:
-            # Check video framerate
-            if "r_frame_rate" in audiofile_info:
-                print(f"Stream {audiofile_info["r_frame_rate"]=}")
-                if match := re.match(r"(\d+)/(\d+)", audiofile_info["r_frame_rate"]):
-                    if int(match[1]) > 0:
-                        fps = int(match[1]) / int(match[2])
-                        media_metadata["fps"] = fps
-                        cache.update_media_metadata(media_path, {"fps": fps})
-                    else:
-                        logger.debug(
-                            f"Unrecognized FPS: {audiofile_info['r_frame_rate']}"
-                        )
-                else:
-                    logger.debug(f"Unrecognized FPS: {audiofile_info['r_frame_rate']}")
-            # if "avg_frame_rate" in audio_metadata:
-            #     print(f"Stream {audio_metadata["avg_frame_rate"]=}")
+        if not "fps" in media_metadata and media_info.fps:
+            media_metadata["fps"] = media_info.fps
+            cache.update_media_metadata(media_path, {"fps": media_info.fps})
 
-        if not "duration" in media_metadata or not media_metadata["duration"]:
-            # media_duration_s = float(audiofile_info["duration"])
-            media_duration_s = 0.0
-            if "duration" in audiofile_info:
-                media_duration_s = float(audiofile_info["duration"])
-            elif "tags" in audiofile_info:
-                # For MKV files
-                h, m, s = audiofile_info["tags"]["DURATION"].split(":")
-                media_duration_s = float(h) * 3600 + float(m) * 60 + float(s)
+        if not media_metadata.get("duration"):
+            media_duration_s = media_info.duration or 0.0
             media_metadata["duration"] = media_duration_s
             cache.update_media_metadata(media_path, {"duration": media_duration_s})
 
@@ -1504,10 +1484,8 @@ class MainWindow(QMainWindow):
             self.status_media_fps_label.setToolTip("")
 
         # Check for a timecode offset
-        if "tags" in audiofile_info and "timecode" in audiofile_info["tags"]:
-            hours, minutes, seconds, frames = audiofile_info["tags"]["timecode"].split(
-                ":"
-            )
+        if media_info.timecode:
+            hours, minutes, seconds, frames = re.split(r"[:;.]", media_info.timecode)
             offset_s = 3600 * int(hours) + 60 * int(minutes) + int(seconds)
             if self.waveform.fps > 0.0:
                 offset_s += int(frames) / self.waveform.fps

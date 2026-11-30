@@ -16,7 +16,6 @@ You should have received a copy of the GNU General Public License
 along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
-import json
 import os
 import platform
 import re
@@ -26,6 +25,7 @@ import sys
 import time
 import urllib
 import zipfile
+from dataclasses import dataclass
 from functools import wraps
 from pathlib import Path
 
@@ -366,21 +366,67 @@ def chrono(func):
 ## -------- Audio file utility functions
 
 
-def get_audiofile_info(filename) -> dict:
-    r = subprocess.check_output(
-        [
-            "ffprobe",
-            "-hide_banner",
-            "-v",
-            "panic",
-            "-show_streams",
-            "-of",
-            "json",
-            filename,
-        ]
+@dataclass
+class MediaInfo:
+    duration: float | None = None  # in seconds
+    fps: float | None = None  # None for audio-only media
+    width: int | None = None
+    height: int | None = None
+    timecode: str | None = None  # e.g. "14:21:43:21" ("HH:MM:SS;FF" for drop-frame)
+
+
+# ffmpeg displays framerates rounded to 2 decimals
+_NTSC_FRAMERATES = {
+    23.98: 24000 / 1001,
+    29.97: 30000 / 1001,
+    47.95: 48000 / 1001,
+    59.94: 60000 / 1001,
+    119.88: 120000 / 1001,
+}
+
+
+def parse_ffmpeg_info(ffmpeg_output: str) -> MediaInfo:
+    """Parse the input file description printed by `ffmpeg -i <file>`"""
+    info = MediaInfo()
+
+    if match := re.search(r"Duration: (\d+):(\d+):(\d+(?:\.\d+)?)", ffmpeg_output):
+        h, m, s = match.groups()
+        info.duration = int(h) * 3600 + int(m) * 60 + float(s)
+
+    for line in ffmpeg_output.splitlines():
+        # Skip cover pictures embedded in audio files
+        if not re.search(r"Stream #\d+:\d+.*: Video: ", line) or "(attached pic)" in line:
+            continue
+        if match := re.search(r", (\d+)x(\d+)", line):
+            info.width, info.height = int(match[1]), int(match[2])
+        if match := re.search(r", (\d+(?:\.\d+)?)(k?) (?:fps|tbr)", line):
+            fps = float(match[1]) * (1000 if match[2] else 1)
+            info.fps = _NTSC_FRAMERATES.get(fps, fps) if fps > 0 else None
+        break
+
+    if match := re.search(r"^\s*timecode\s*: (\d+:\d+:\d+[:;.]\d+)", ffmpeg_output, re.MULTILINE):
+        info.timecode = match[1]
+
+    return info
+
+
+def get_media_info(filename: str) -> MediaInfo:
+    """Read duration, framerate, frame size and timecode of a media file with ffmpeg"""
+    subprocess_args = {}
+    if platform.system() == "Windows":
+        subprocess_args["creationflags"] = subprocess.CREATE_NO_WINDOW
+    # Without an output file, ffmpeg describes the input file then exits with an error code
+    r = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-i", filename],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        **subprocess_args,
     )
-    r = json.loads(r)
-    return r["streams"][0]
+    if "Input #0" not in r.stderr:
+        raise RuntimeError(f"ffmpeg can't read '{filename}': {r.stderr.strip()}")
+    return parse_ffmpeg_info(r.stderr)
 
 
 ## -------- Fonts utility functions

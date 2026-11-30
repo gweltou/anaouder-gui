@@ -2,6 +2,12 @@
 
 ## [] Unreleased
 
+## [1.2.2] 2026-11-30
+
+* Fixed a crash when playing a video with the Linux AppImage
+* Fixed media files not being read with the Linux AppImage when ffmpeg is installed on the system
+* Lighter packages: ffprobe isn't bundled anymore
+
 ## [1.2.1] 2026-11-30
 
 * Updated missing translations

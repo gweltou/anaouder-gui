@@ -23,21 +23,18 @@ if hasattr(sys, '_MEIPASS'):
 
     if system_name == "Linux":
         ffmpeg_path = os.path.join(bundle_dir, "static_ffmpeg", "bin", "linux" + arch_suffix, "ffmpeg")
-        ffprobe_path = os.path.join(bundle_dir, "static_ffmpeg", "bin", "linux" + arch_suffix, "ffprobe")
 
     elif system_name == "Windows":
         ffmpeg_path = os.path.join(bundle_dir, "static_ffmpeg", "bin", "win32", "ffmpeg.exe")
-        ffprobe_path = os.path.join(bundle_dir, "static_ffmpeg", "bin", "win32", "ffprobe.exe")
 
     elif system_name == "Darwin":
         ffmpeg_path = os.path.join(bundle_dir, "static_ffmpeg", "bin", "darwin" + arch_suffix, "ffmpeg")
-        ffprobe_path = os.path.join(bundle_dir, "static_ffmpeg", "bin", "darwin" + arch_suffix, "ffprobe")
 
     # Apply the environment variables if we found a path
     if system_name in ("Linux", "Windows", "Darwin"):
         os.environ["FFMPEG_BINARY"] = ffmpeg_path
-        os.environ["FFPROBE_BINARY"] = ffprobe_path
-        os.environ["PATH"] += os.pathsep + os.path.dirname(ffmpeg_path)
+        # Prepend, so the bundled binaries take precedence over a system-wide ffmpeg
+        os.environ["PATH"] = os.path.dirname(ffmpeg_path) + os.pathsep + os.environ["PATH"]
 else:
     # Running in normal Python environment
     import static_ffmpeg
