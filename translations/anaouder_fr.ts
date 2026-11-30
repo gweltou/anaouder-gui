@@ -98,7 +98,7 @@
     <message>
         <location filename="../anaouder/actions.py" line="173"/>
         <source>Export audio segments as individual audio or video files</source>
-        <translation type="unfinished"></translation>
+        <translation>Exporter les segments comme fichiers individuels</translation>
     </message>
     <message>
         <location filename="../anaouder/actions.py" line="180"/>
@@ -295,7 +295,7 @@
     <message>
         <location filename="../anaouder/ui/parameters_dialog.py" line="883"/>
         <source>Current file cache</source>
-        <translation>Cache du fichier actuel</translation>
+        <translation>Cache pour le media actuel</translation>
     </message>
     <message>
         <location filename="../anaouder/ui/parameters_dialog.py" line="892"/>
@@ -645,7 +645,7 @@
     <message>
         <location filename="../anaouder/main.py" line="554"/>
         <source>Open &amp;recent</source>
-        <translation>Ouvrir à &amp;nouveau</translation>
+        <translation>Documents &amp;récents</translation>
     </message>
     <message>
         <source>&amp;Save</source>
@@ -666,7 +666,7 @@
     <message>
         <location filename="../anaouder/main.py" line="570"/>
         <source>&amp;Export as</source>
-        <translation>&amp;Exporter sous</translation>
+        <translation>&amp;Exporter vers</translation>
     </message>
     <message>
         <source>&amp;SubRip (.srt)</source>
@@ -700,7 +700,7 @@
     <message>
         <location filename="../anaouder/main.py" line="599"/>
         <source>Auto &amp;Segment</source>
-        <translation>&amp;Segmentation Automatique</translation>
+        <translation>&amp;Segmentation automatique</translation>
     </message>
     <message>
         <location filename="../anaouder/main.py" line="601"/>
@@ -910,7 +910,7 @@
     <message>
         <location filename="../anaouder/main.py" line="2644"/>
         <source>Transcribed</source>
-        <translation>Transcris</translation>
+        <translation>Transcrit à</translation>
     </message>
     <message>
         <location filename="../anaouder/main.py" line="1126"/>
@@ -1255,7 +1255,7 @@
     <message>
         <location filename="../anaouder/strings.py" line="34"/>
         <source>Transcription completed</source>
-        <translation>Transcription effectuée</translation>
+        <translation>Transcription terminée</translation>
     </message>
     <message>
         <location filename="../anaouder/strings.py" line="35"/>
@@ -1636,7 +1636,7 @@
     <message>
         <location filename="../anaouder/ui/waveform/waveform_widget.py" line="1091"/>
         <source>Delete audio segments</source>
-        <translation>Supprimer les segments audio</translation>
+        <translation>Supprimer l&apos;alignement audio</translation>
     </message>
     <message>
         <location filename="../anaouder/ui/waveform/waveform_widget.py" line="1093"/>
