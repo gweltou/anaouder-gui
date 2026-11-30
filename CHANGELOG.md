@@ -1,11 +1,14 @@
 # CHANGELOG
 
-## [1.2.1] Unreleased
+## [] Unreleased
+
+## [1.2.1] 2026-11-30
 
 * Updated missing translations
 * Can now open more common audio and video files
 * Fixed and normalized CI workflow files in a single file
 * Added Linux AppImage published with each release
+* Updated `ostilhou` module to prevent model list errors when offline
 
 ## [1.2] 2026-11-21
 

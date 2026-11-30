@@ -23,13 +23,13 @@ def get_model_dictionary() -> dict:
             "sha256": "cabf6180e177eb9b3a9a9d43a437bd5e549f3a7d09525e5d69a3fed787be12ad"
         }
     }
-    
+
     return models
 
 
 def get_hunspell_url() -> str:
     return (
-        "https://github.com/Drouizig/hunspell-br/raw/refs/heads/master/br_FR.dic"
+        "https://github.com/Drouizig/hunspell-br/raw/refs/heads/master/br_FR.dic",
         "https://github.com/Drouizig/hunspell-br/raw/refs/heads/master/br_FR.aff",
     )
 

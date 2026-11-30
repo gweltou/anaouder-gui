@@ -26,7 +26,7 @@ def get_model_dictionary() -> dict:
 
 def get_hunspell_url() -> str:
     return (
-        "https://github.com/techiaith/hunspell-cy-llafar/raw/refs/heads/main/cy_GB_llafar.dic"
+        "https://github.com/techiaith/hunspell-cy-llafar/raw/refs/heads/main/cy_GB_llafar.dic",
         "https://github.com/techiaith/hunspell-cy-llafar/raw/refs/heads/main/cy_GB.aff",
     )
 
