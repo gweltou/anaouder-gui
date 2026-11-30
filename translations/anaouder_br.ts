@@ -98,7 +98,7 @@
     <message>
         <location filename="../anaouder/actions.py" line="173"/>
         <source>Export audio segments as individual audio or video files</source>
-        <translation type="unfinished"></translation>
+        <translation>Ezporzhiañ ar rannoù aodio e restroù hiniennel</translation>
     </message>
     <message>
         <location filename="../anaouder/actions.py" line="180"/>
@@ -295,12 +295,12 @@
     <message>
         <location filename="../anaouder/ui/parameters_dialog.py" line="883"/>
         <source>Current file cache</source>
-        <translation>Memor kuzh ar restr</translation>
+        <translation>Memor kuzh ar media-mañ</translation>
     </message>
     <message>
         <location filename="../anaouder/ui/parameters_dialog.py" line="892"/>
         <source>Media fingerprint</source>
-        <translation>Roud niverel ar media</translation>
+        <translation>Roud niverel ar media-mañ</translation>
     </message>
     <message>
         <location filename="../anaouder/ui/parameters_dialog.py" line="894"/>
@@ -457,7 +457,7 @@
         <location filename="../anaouder/exports/segment_exporter.py" line="88"/>
         <location filename="../anaouder/services/segment_exporter/dialog.py" line="84"/>
         <source>&amp;Export</source>
-        <translation type="unfinished">E&amp;zporzhiañ</translation>
+        <translation>E&amp;zporzhiañ</translation>
     </message>
     <message>
         <location filename="../anaouder/exports/segment_exporter.py" line="101"/>
@@ -1242,7 +1242,7 @@
     <message>
         <location filename="../anaouder/services/caption_renderer.py" line="698"/>
         <source>Rendering frames</source>
-        <translation type="unfinished">O tresañ ar skeudennoù</translation>
+        <translation>O tresañ ar skeudennoù</translation>
     </message>
 </context>
 <context>
@@ -1651,7 +1651,7 @@
     <message>
         <location filename="../anaouder/ui/waveform/waveform_widget.py" line="1091"/>
         <source>Delete audio segments</source>
-        <translation>Skarzhañ ar rannoù aodio</translation>
+        <translation>Terriñ al liamm gant an aodio</translation>
     </message>
     <message>
         <location filename="../anaouder/ui/waveform/waveform_widget.py" line="1093"/>
