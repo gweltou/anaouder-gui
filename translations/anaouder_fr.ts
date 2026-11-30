@@ -12,192 +12,196 @@
 <context>
     <name>ActionManager</name>
     <message>
-        <location filename="../anaouder/actions.py" line="112"/>
+        <location filename="../anaouder/actions.py" line="115"/>
         <source>&amp;Open</source>
         <translation>&amp;Ouvrir</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="118"/>
+        <location filename="../anaouder/actions.py" line="121"/>
         <source>&amp;Save</source>
         <translation>&amp;Enregistrer</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="124"/>
+        <location filename="../anaouder/actions.py" line="127"/>
         <source>Save as</source>
         <translation>Enregistrer sous</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="128"/>
+        <location filename="../anaouder/actions.py" line="131"/>
         <source>Close file</source>
         <translation>Fermer</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="134"/>
+        <location filename="../anaouder/actions.py" line="137"/>
         <source>E&amp;xit</source>
         <translation>&amp;Quitter</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="134"/>
+        <location filename="../anaouder/actions.py" line="137"/>
         <source>Quit</source>
         <translation>Quitter</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="142"/>
+        <location filename="../anaouder/actions.py" line="145"/>
         <source>Import a media file (audio or video)</source>
         <translation>Importer un média (audio ou vidéo)</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="147"/>
+        <location filename="../anaouder/actions.py" line="150"/>
         <source>Import a subtitles file, keep current media</source>
         <translation>Importer un fichier de sous-titres, garder le média actuel</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="151"/>
+        <location filename="../anaouder/actions.py" line="154"/>
         <source>Import a RTF file</source>
         <translation>Importer un fichier RTF</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="152"/>
+        <location filename="../anaouder/actions.py" line="155"/>
         <source>Import a RTF movie script file (DIZALE)</source>
         <translation>Importer un fichier RTF de script de film (Dizale)</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="156"/>
+        <location filename="../anaouder/actions.py" line="159"/>
         <source>&amp;SubRip (.srt)</source>
         <translation>&amp;SubRip (.srt)</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="157"/>
+        <location filename="../anaouder/actions.py" line="160"/>
         <source>Export as SubRip subtitle file</source>
         <translation>Exporter comme fichier de sous-titres SubRip</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="160"/>
+        <location filename="../anaouder/actions.py" line="163"/>
         <source>Raw &amp;text (.txt)</source>
         <translation>Texte &amp;brut (.txt)</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="161"/>
+        <location filename="../anaouder/actions.py" line="164"/>
         <source>Export as simple text document</source>
         <translation>Exporter comme texte brut</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="165"/>
+        <location filename="../anaouder/actions.py" line="168"/>
         <source>Export as ELAN annotation file</source>
         <translation>Exporter en tant que fichier d&apos;annotation ELAN</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="168"/>
+        <location filename="../anaouder/actions.py" line="171"/>
         <source>&amp;Audio segments</source>
         <translation>Segments &amp;audio</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="170"/>
         <source>Export audio segments as individual audio files</source>
-        <translation>Exporter les segments comme fichiers individuels</translation>
+        <translation type="vanished">Exporter les segments comme fichiers individuels</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="177"/>
+        <location filename="../anaouder/actions.py" line="173"/>
+        <source>Export audio segments as individual audio or video files</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="../anaouder/actions.py" line="180"/>
         <source>&amp;Parameters</source>
         <translation>&amp;Paramètres</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="187"/>
+        <location filename="../anaouder/actions.py" line="190"/>
         <source>Unaligned sentences</source>
         <translation>Phrases non-alignées</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="192"/>
+        <location filename="../anaouder/actions.py" line="195"/>
         <source>Speech density</source>
         <translation>Densité de la parole</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="202"/>
+        <location filename="../anaouder/actions.py" line="205"/>
         <source>&amp;About</source>
         <translation>À &amp;propos</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="206"/>
+        <location filename="../anaouder/actions.py" line="209"/>
         <source>Undo</source>
         <translation>Annuler</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="213"/>
+        <location filename="../anaouder/actions.py" line="216"/>
         <source>Redo</source>
         <translation>Refaire</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="221"/>
+        <location filename="../anaouder/actions.py" line="224"/>
         <source>Play/Pause</source>
         <translation>Jouer/Pause</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="227"/>
+        <location filename="../anaouder/actions.py" line="230"/>
         <source>Replay segment</source>
         <translation>Rejouer le segment</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="232"/>
+        <location filename="../anaouder/actions.py" line="235"/>
         <source>Follow playhead</source>
         <translation>Suivre la tête de lecture</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="241"/>
+        <location filename="../anaouder/actions.py" line="244"/>
         <source>Transcribe</source>
         <translation>Transcrire</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="250"/>
+        <location filename="../anaouder/actions.py" line="253"/>
         <source>&amp;Hidden transcription</source>
         <translation>&amp;Transcription cachée</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="252"/>
+        <location filename="../anaouder/actions.py" line="255"/>
         <source>Allow for smart splitting and auto-alignment operations</source>
         <translation>Permet les fonctions de découpe intelligente et d&apos;auto-alignement</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="258"/>
+        <location filename="../anaouder/actions.py" line="261"/>
         <source>&amp;Auto align</source>
         <translation>&amp;Alignement automatique</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="265"/>
+        <location filename="../anaouder/actions.py" line="268"/>
         <source>Delete utterance</source>
         <translation>Supprimer le segment</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="269"/>
+        <location filename="../anaouder/actions.py" line="272"/>
         <source>Bold</source>
         <translation>Gras</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="275"/>
+        <location filename="../anaouder/actions.py" line="278"/>
         <source>Italic</source>
         <translation>Italique</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="281"/>
+        <location filename="../anaouder/actions.py" line="284"/>
         <source>Insert new line</source>
         <translation>Insérer une nouvelle ligne</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="288"/>
+        <location filename="../anaouder/actions.py" line="291"/>
         <source>Insert em dashes</source>
         <translation>Insérer des tirets cadratin</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="295"/>
+        <location filename="../anaouder/actions.py" line="298"/>
         <source>Split at playhead</source>
         <translation>Séparer sous la tête de lecture</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="298"/>
+        <location filename="../anaouder/actions.py" line="301"/>
         <source>Move segment head</source>
         <translation>Déplacer le début du segment</translation>
     </message>
     <message>
-        <location filename="../anaouder/actions.py" line="302"/>
+        <location filename="../anaouder/actions.py" line="305"/>
         <source>Move segment tail</source>
         <translation>Déplacer la fin du segment</translation>
     </message>
@@ -284,16 +288,6 @@
         <location filename="../anaouder/services/adapt_subtitles.py" line="110"/>
         <source>Convert apostrophes</source>
         <translation>Convertir les apostrophes</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/services/adapt_subtitles.py" line="129"/>
-        <source>&lt;span style=&apos;font-size: 16pt; font-weight: bold;&apos;&gt;’&lt;/span&gt; → &lt;span style=&apos;font-size: 16pt; font-weight: bold;&apos;&gt;&apos;&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../anaouder/services/adapt_subtitles.py" line="143"/>
-        <source>&lt;span style=&apos;font-size: 16pt; font-weight: bold;&apos;&gt;&apos;&lt;/span&gt; → &lt;span style=&apos;font-size: 16pt; font-weight: bold;&apos;&gt;’&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -561,18 +555,18 @@
         <translation>Veuillez choisir un fichier Elan</translation>
     </message>
     <message>
-        <location filename="../anaouder/file_io/file_manager.py" line="503"/>
+        <location filename="../anaouder/file_io/file_manager.py" line="508"/>
         <source>Autosave failed: {exception}</source>
         <translation>Échec de la sauvegarde automatique&#xa0;: {exception}</translation>
     </message>
     <message>
-        <location filename="../anaouder/file_io/file_manager.py" line="548"/>
-        <location filename="../anaouder/file_io/file_manager.py" line="567"/>
+        <location filename="../anaouder/file_io/file_manager.py" line="553"/>
+        <location filename="../anaouder/file_io/file_manager.py" line="572"/>
         <source>Couldn&apos;t export file: {error}</source>
         <translation>Échec lors de l&apos;export du fichier&#xa0;: {error}</translation>
     </message>
     <message>
-        <location filename="../anaouder/file_io/file_manager.py" line="561"/>
+        <location filename="../anaouder/file_io/file_manager.py" line="566"/>
         <source>Exported &apos;{path}&apos;</source>
         <translation>&apos;{path}&apos; a été exporté</translation>
     </message>
@@ -640,7 +634,7 @@
         <translation type="vanished">Suivre la tête de lecture</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="550"/>
+        <location filename="../anaouder/main.py" line="549"/>
         <source>&amp;File</source>
         <translation>&amp;Fichier</translation>
     </message>
@@ -649,7 +643,7 @@
         <translation type="vanished">&amp;Ouvrir</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="555"/>
+        <location filename="../anaouder/main.py" line="554"/>
         <source>Open &amp;recent</source>
         <translation>Ouvrir à &amp;nouveau</translation>
     </message>
@@ -670,7 +664,7 @@
         <translation type="vanished">Importer un fichier de sous-titres, garder le média</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="571"/>
+        <location filename="../anaouder/main.py" line="570"/>
         <source>&amp;Export as</source>
         <translation>&amp;Exporter sous</translation>
     </message>
@@ -699,17 +693,17 @@
         <translation type="vanished">&amp;Quitter</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="589"/>
+        <location filename="../anaouder/main.py" line="588"/>
         <source>&amp;Operations</source>
         <translation>&amp;Opérations</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="600"/>
+        <location filename="../anaouder/main.py" line="599"/>
         <source>Auto &amp;Segment</source>
         <translation>&amp;Segmentation Automatique</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="602"/>
+        <location filename="../anaouder/main.py" line="601"/>
         <source>Find segments based on sound activity</source>
         <translation>Détection des segments d&apos;après silences</translation>
     </message>
@@ -718,37 +712,37 @@
         <translation type="vanished">&amp;Adapter aux sous-titres</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="613"/>
+        <location filename="../anaouder/main.py" line="612"/>
         <source>Apply subtitles rules to the segments</source>
         <translation>Appliques les règles de sous-titrage</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="632"/>
+        <location filename="../anaouder/main.py" line="631"/>
         <source>&amp;Display</source>
         <translation>&amp;Affichage</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="635"/>
+        <location filename="../anaouder/main.py" line="634"/>
         <source>&amp;Video</source>
         <translation>&amp;Vidéo</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="642"/>
+        <location filename="../anaouder/main.py" line="641"/>
         <source>&amp;Misspelling</source>
         <translation>&amp;Auto-correction</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="648"/>
+        <location filename="../anaouder/main.py" line="647"/>
         <source>Subtitle margin</source>
         <translation>&amp;Marge des sous-titres</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="654"/>
+        <location filename="../anaouder/main.py" line="653"/>
         <source>Scenes transitions</source>
         <translation>Transition des scènes</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="660"/>
+        <location filename="../anaouder/main.py" line="659"/>
         <source>Coloring</source>
         <translation>Colorisation</translation>
     </message>
@@ -761,7 +755,7 @@
         <translation type="vanished">Densité de la paroles</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="533"/>
+        <location filename="../anaouder/main.py" line="532"/>
         <source>&amp;Help</source>
         <translation>A&amp;ide</translation>
     </message>
@@ -782,12 +776,12 @@
         <translation type="vanished">Transcrire</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="742"/>
+        <location filename="../anaouder/main.py" line="741"/>
         <source>Speech-to-text model</source>
         <translation>Modèle de reconnaissance vocale</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="751"/>
+        <location filename="../anaouder/main.py" line="750"/>
         <source>Normalize numbers</source>
         <translation>Normaliser les nombres</translation>
     </message>
@@ -800,32 +794,32 @@
         <translation type="vanished">Gras</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="820"/>
+        <location filename="../anaouder/main.py" line="819"/>
         <source>Create a selection</source>
         <translation>Créer une séléction</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="829"/>
+        <location filename="../anaouder/main.py" line="828"/>
         <source>Create segment from selection</source>
         <translation>Créer un segment depuis la séléction</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="837"/>
+        <location filename="../anaouder/main.py" line="836"/>
         <source>Delete segment</source>
         <translation>Supprimer le segment</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="851"/>
+        <location filename="../anaouder/main.py" line="850"/>
         <source>Snap to video frames</source>
         <translation>Synchroniser avec la vidéo</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="867"/>
+        <location filename="../anaouder/main.py" line="866"/>
         <source>Go to first utterance</source>
         <translation>Aller à la première énonciation</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="876"/>
+        <location filename="../anaouder/main.py" line="875"/>
         <source>Previous utterance</source>
         <translation>Énonciation précédente</translation>
     </message>
@@ -834,42 +828,42 @@
         <translation type="vanished">Lire l&apos;énonciation actuelle</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="890"/>
+        <location filename="../anaouder/main.py" line="889"/>
         <source>Next utterance</source>
         <translation>Énonciation suivante</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="900"/>
+        <location filename="../anaouder/main.py" line="899"/>
         <source>Loop</source>
         <translation>Boucler</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="920"/>
+        <location filename="../anaouder/main.py" line="919"/>
         <source>Audio volume</source>
         <translation>Volume audio</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="938"/>
+        <location filename="../anaouder/main.py" line="937"/>
         <source>Audio speed</source>
         <translation>Vitesse de lecture</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="991"/>
+        <location filename="../anaouder/main.py" line="990"/>
         <source>Welcome</source>
         <translation>Bienvenue</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="993"/>
+        <location filename="../anaouder/main.py" line="992"/>
         <source>A Speech-To-Text model is needed for automatic transcription.</source>
         <translation>Un modèle de reconnaissance vocale est nécessaire pour la transcription automatique.</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="995"/>
+        <location filename="../anaouder/main.py" line="994"/>
         <source>Would you like to download one?</source>
         <translation>Voulez-vous en télécharger ?</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1183"/>
+        <location filename="../anaouder/main.py" line="1182"/>
         <source>Open File</source>
         <translation>Ouvrir le fichier</translation>
     </message>
@@ -894,52 +888,52 @@
         <translation type="vanished">Choisissez une sauvegarde à restaurer :</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1571"/>
+        <location filename="../anaouder/main.py" line="1570"/>
         <source>Open Subtitles File</source>
         <translation>Ouvrir le fichier de sous-titres</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1493"/>
+        <location filename="../anaouder/main.py" line="1492"/>
         <source>Video framerate</source>
         <translation>Cadence d&apos;images à la seconde</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="2584"/>
+        <location filename="../anaouder/main.py" line="2583"/>
         <source>dur: {}</source>
         <translation>dur: {}</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="2606"/>
+        <location filename="../anaouder/main.py" line="2605"/>
         <source>len: {}</source>
         <translation>long: {}</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="2645"/>
+        <location filename="../anaouder/main.py" line="2644"/>
         <source>Transcribed</source>
         <translation>Transcris</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1127"/>
+        <location filename="../anaouder/main.py" line="1126"/>
         <source>Save Error</source>
         <translation>Erreur de sauvegarde</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="566"/>
+        <location filename="../anaouder/main.py" line="565"/>
         <source>&amp;Import</source>
         <translation>&amp;Importer</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="611"/>
+        <location filename="../anaouder/main.py" line="610"/>
         <source>Adapt to &amp;subtitles</source>
         <translation>A&amp;dapter aux sous-titres</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="620"/>
+        <location filename="../anaouder/main.py" line="619"/>
         <source>&amp;Render frames</source>
         <translation>&amp;Rendu des images</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1128"/>
+        <location filename="../anaouder/main.py" line="1127"/>
         <source>Couldn&apos;t save file to &apos;{filename}&apos;</source>
         <translation>Échec lors de l&apos;enregistrement de &apos;{filename}&apos;</translation>
     </message>
@@ -968,22 +962,22 @@
         <translation type="vanished">&apos;{filepath}&apos; n&apos;existe pas.</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1367"/>
+        <location filename="../anaouder/main.py" line="1366"/>
         <source>No recent files</source>
         <translation>Pas de fichiers récents</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1387"/>
+        <location filename="../anaouder/main.py" line="1386"/>
         <source>Clear Recent Files</source>
         <translation>Effacer les fichiers récents</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1477"/>
+        <location filename="../anaouder/main.py" line="1476"/>
         <source>Media total duration</source>
         <translation>Durée totale</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1504"/>
+        <location filename="../anaouder/main.py" line="1503"/>
         <source>No image</source>
         <translation>Pas d&apos;image</translation>
     </message>
@@ -992,12 +986,12 @@
         <translation type="vanished">{n} segments trouvés</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="2212"/>
+        <location filename="../anaouder/main.py" line="2211"/>
         <source>Can&apos;t create a segment over another segment</source>
         <translation>Impossible de créer un segment par-dessus un autre segment</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="2227"/>
+        <location filename="../anaouder/main.py" line="2226"/>
         <source>Select part of the waveform first</source>
         <translation>Sélectionnez d&apos;abord une partie de la forme d&apos;onde</translation>
     </message>
@@ -1006,37 +1000,37 @@
         <translation type="vanished">Sélectionnez d&apos;abord une ou plusieurs énonciations</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="2437"/>
+        <location filename="../anaouder/main.py" line="2436"/>
         <source>Drop to open: {}</source>
         <translation>Déposer pour ouvrir : {}</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="2440"/>
+        <location filename="../anaouder/main.py" line="2439"/>
         <source>Cannot open this file type</source>
         <translation>Impossible d&apos;ouvrir ce type de fichier</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1265"/>
+        <location filename="../anaouder/main.py" line="1264"/>
         <source>Unsaved work</source>
         <translation>Travail non sauvegardé</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1266"/>
+        <location filename="../anaouder/main.py" line="1265"/>
         <source>Do you want to save your changes?</source>
         <translation>Voulez-vous enregistrer votre travail ?</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1590"/>
+        <location filename="../anaouder/main.py" line="1589"/>
         <source>Select Input RTF File</source>
         <translation>Choisir un fichier RTF</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="2577"/>
+        <location filename="../anaouder/main.py" line="2576"/>
         <source>start: {}</source>
         <translation>début&#xa0;: {}</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="2578"/>
+        <location filename="../anaouder/main.py" line="2577"/>
         <source>end: {}</source>
         <translation>fin : {}</translation>
     </message>
@@ -1045,12 +1039,12 @@
         <translation type="vanished">durée : {}s</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="2636"/>
+        <location filename="../anaouder/main.py" line="2635"/>
         <source>Switching language</source>
         <translation>Changement de langue</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="2637"/>
+        <location filename="../anaouder/main.py" line="2636"/>
         <source>You need to restart the application to update the UI language.</source>
         <translation>Un redémarrage de l&apos;application est nécessaire pour appliquer le changement de langue.</translation>
     </message>
