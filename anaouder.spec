@@ -186,7 +186,7 @@ else:
     splash_image = Image.open("icons/anaouder_splash.png", 'r')
     draw = ImageDraw.Draw(splash_image)
     draw.text(
-        (splash_image.width - 38, 2),
+        (splash_image.width - 40, 2),
         f"v{__version__}",
         font = ImageFont.load_default(14),
         fill = "#000000",
