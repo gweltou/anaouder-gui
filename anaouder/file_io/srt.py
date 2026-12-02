@@ -45,10 +45,8 @@ def format_srt(utterances: list[tuple]) -> str:
     metadata_parser.set_filter_out({"subtitles": False, "st": False})
 
     subs = []
-    for i, (text, segment) in enumerate(utterances):
-        # data =
-        # if data is None:
-        #     continue
+    sub_counter = 1 # SRT indexes usually start at 1
+    for text, segment in utterances:
         regions, _ = metadata_parser.parse_sentence(text)
 
         if segment is None:
@@ -64,12 +62,13 @@ def format_srt(utterances: list[tuple]) -> str:
 
         subs.append(
             srt.Subtitle(
-                index=i + 1,  # SRT indexes usually start at 1
+                index=sub_counter,
                 content=clean_content,
                 start=datetime.timedelta(seconds=start),
                 end=datetime.timedelta(seconds=end),
             )
         )
+        sub_counter += 1
 
     return srt.compose(subs)
 
