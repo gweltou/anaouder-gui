@@ -126,8 +126,7 @@ class DocumentController(QObject):
 
     def iterBlocks(self) -> Iterator[QTextBlock]:
         """Yields every valid block in the document, in order."""
-        if self.text_widget is None:
-            return
+        assert self.text_widget is not None
 
         block = self.text_widget.document().firstBlock()
         while block.isValid():
@@ -471,6 +470,28 @@ class DocumentController(QObject):
         return segment_ids
 
 
+    def getUtterancesForExport(self) -> list[tuple[str, Segment]]:
+        """Return all sentences and segments for export"""
+        assert self.text_widget is not None
+
+        utterances = []
+        for block in self.iterBlocks():
+            if self.getBlockType(block) in (
+                BlockType.ALIGNED,
+                BlockType.METADATA_ONLY,
+            ):
+                text = self.text_widget.getBlockHtmlAndMask(block)[0]
+
+                # Remove extra spaces
+                lines = [" ".join(line.split()) for line in text.split(LINE_BREAK)]
+                text = LINE_BREAK.join(lines)
+
+                block_id = self.getBlockId(block)
+                segment = self.getSegment(block_id)
+                utterances.append((text, segment))
+        return utterances
+
+
     def getTextById(self, segment_id: SegmentId) -> str | None:
         block = self.getBlockById(segment_id)
         if block is None:
@@ -606,28 +627,6 @@ class DocumentController(QObject):
             tokens_range = cached_transcription[i:j]
             return tokens_range
         return []
-
-
-    def getUtterancesForExport(self) -> list[tuple[str, Segment]]:
-        """Return all sentences and segments for export"""
-        if self.text_widget is None:
-            return []
-
-        utterances = []
-        for block in self.iterBlocks():
-            if self.getBlockType(block) == BlockType.ALIGNED:
-                text = self.text_widget.getBlockHtmlAndMask(block)[0]
-
-                # Remove extra spaces
-                lines = [" ".join(l.split()) for l in text.split(LINE_BREAK)]
-                text = LINE_BREAK.join(lines)
-
-                block_id = self.getBlockId(block)
-                segment = self.getSegment(block_id)
-                if segment:
-                    utterances.append((text, segment))
-
-        return utterances
 
 
     def splitUtteranceAtCharPos(self, segment_id: SegmentId, position: int) -> None:
