@@ -6,7 +6,6 @@ import logging
 import os
 import platform
 import pstats
-import signal
 import sys
 from pstats import SortKey
 

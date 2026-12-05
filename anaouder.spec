@@ -166,16 +166,40 @@ if platform.system() == "Darwin":
             'CFBundleExecutable': 'Anaouder',
             'CFBundlePackageType': 'APPL',
             'NSPrincipalClass': 'NSApplication',
-            'NSAppleScriptEnabled': False,
-            'NSHighResolutionCapable': 'True',
-            'LSMinimumSystemVersion': '10.13.0',
-            'NSRequiresAquaSystemAppearance': 'False',
+            'NSAppleScriptEnabled': False,	# Does not offer an AppleScript dictionary
+            'NSHighResolutionCapable': True,
+            'LSMinimumSystemVersion': '11.0',
+            'NSRequiresAquaSystemAppearance': False,
     	    'CFBundleDisplayName': 'Anaouder',
             'CFBundleName': 'Anaouder',
             'CFBundleIdentifier': 'com.OTilde.Anaouder',
             'CFBundleShortVersionString': __version__,
             'CFBundleVersion': __version__,
             'LSApplicationCategoryType': 'public.app-category.utilities',
+	        'CFBundleDocumentTypes': [
+                # macOs common audio and video
+                {
+                    'CFBundleTypeName': 'Audio and Video',
+                    'CFBundleTypeRole': 'Viewer',
+                    'LSHandlerRank': 'Alternate',
+                    'LSItemContentTypes': [
+                        'public.audio',
+                        'public.movie',
+                        'public.audiovisual-content',
+                    ],
+                },
+                # Other formats
+                {
+                    'CFBundleTypeName': 'Other Media',
+                    'CFBundleTypeRole': 'Viewer',
+                    'LSHandlerRank': 'Alternate',
+                    'CFBundleTypeExtensions': [
+                        'mkv', 'webm', 'ogg', 'oga', 'ogv', 'opus',
+                        'flac', 'wma', 'wmv', 'avi', 'flv',
+        	            #'ape', 'wv',
+                    ],
+                },
+            ],
         }
     )
 
@@ -186,7 +210,7 @@ else:
     splash_image = Image.open("icons/anaouder_splash.png", 'r')
     draw = ImageDraw.Draw(splash_image)
     draw.text(
-        (splash_image.width - 40, 2),
+        (splash_image.width - 42, 2),
         f"v{__version__}",
         font = ImageFont.load_default(14),
         fill = "#000000",

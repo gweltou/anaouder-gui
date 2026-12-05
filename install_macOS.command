@@ -47,12 +47,8 @@ if [ -f "pyproject.toml" ]; then
         read -p "Press Return to close this window..."
         exit 1
     fi
-elif [ -f "requirements.txt" ]; then
-    echo "Installing dependencies from requirements.txt..."
-    python3 -m pip install -r requirements.txt
 else
-    echo "No pyproject.toml or requirements.txt found - installing PySide6 directly..."
-    python3 -m pip install PySide6
+    echo "No pyproject.toml found"
 fi
 
 echo ""

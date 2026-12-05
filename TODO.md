@@ -20,7 +20,7 @@ Last audit: 2026-11-16.
 
 ## 1. Packaging / repo structure
 
-- [ ] **#3 · S4 · valid — Declare missing dependencies in `pyproject.toml`.** `jiwer` (used by `services/aligner.py`) and `numpy` are imported but not declared. Also add a `test` optional-dependency group (`pytest`, plus `pytest-qt` if adopted, see #78). Verify with a clean venv.
+- [ ] **#3 · S4 · unverified — Add a `test` optional-dependency group (`pytest`, plus `pytest-qt` if adopted, see #78). Verify with a clean venv.
 - [ ] **#4 · S4 · valid — Spec small cleanups** (`anaouder.spec`): `argv_emulation=True` on all platforms, `COLLECT upx=True` vs `EXE upx=USE_UPX`, stale module docstring, manual `hiddenimports`.
 - [ ] **#5 · S3 · valid — `test_remove_fillers` fails.** `tests/test_adapt_subtitles.py::test_remove_fillers` gets `\xa0` before `?` instead of a plain space. Decide whether the code or the test is wrong.
 - [ ] **#74 · S4 · valid — `.gitignore` ignores all of `docs/` and `examples/`.** `docs/internationalization.txt` is referenced by `CLAUDE.md` but can't be committed. Un-ignore `docs/` (or at least that file) and `examples/` if they hold anything worth sharing. (`docs/model_list.json` is no longer read at runtime: the Breton model list comes from `ostilhou`.)

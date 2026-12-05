@@ -64,12 +64,8 @@ if exist "pyproject.toml" (
         pause
         exit /b 1
     )
-) else if exist "requirements.txt" (
-    echo Installing dependencies from requirements.txt...
-    python -m pip install -r requirements.txt
 ) else (
-    echo No pyproject.toml or requirements.txt found - installing PySide6 directly...
-    python -m pip install PySide6
+    echo No pyproject.toml found
 )
 
 echo.
