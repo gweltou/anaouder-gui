@@ -21,7 +21,6 @@ import locale
 import platform
 import subprocess
 from pathlib import Path
-from typing import List, Optional
 
 from ostilhou.asr.models import load_model
 from PySide6.QtCore import (
@@ -38,7 +37,7 @@ from anaouder.services.logger import logger
 from anaouder.services.task import TaskQueue, TaskWorker
 
 
-def commit_transcription_to_cache(media_path: str, tokens: List) -> None:
+def commit_transcription_to_cache(media_path: str, tokens: list) -> None:
     """Backup transcription in cache"""
 
     if not tokens:
@@ -104,9 +103,11 @@ class RecognizerWorker(QObject):
     progress = Signal(float)  # In seconds since the beginning of the audio file
     end_of_file = Signal()  # Whole file transcription is completed
     finished = Signal()  # Used to toggle up the transcription button
+    stopped = Signal()  # Stopped by the user
 
     # Constants
     SAMPLE_RATE = 16_000
+
 
     def __init__(self):
         """This worker should only be created once"""
@@ -124,6 +125,7 @@ class RecognizerWorker(QObject):
                 locale.LC_ALL, ("en_us", "UTF-8")
             )  # locale en_US works on macOS
 
+
     def load_model(self, model_name) -> None:
         model_path = getModelPath(model_name)
         if model_path != self.loaded_model_path:
@@ -132,6 +134,7 @@ class RecognizerWorker(QObject):
             self.loaded_model_path = model_path
             self.recognizer = KaldiRecognizer(self.loaded_model, self.SAMPLE_RATE)
             self.recognizer.SetWords(True)
+
 
     def transcribe_file(
         self, media_path: str, start_time: float, is_hidden=False
@@ -217,7 +220,10 @@ class RecognizerWorker(QObject):
                                 segment = [tokens[0]["start"], tokens[-1]["end"]]
                                 self.new_segment_transcribed.emit(text, segment)
 
-            if not self._must_stop:
+            if self._must_stop:
+                # Stopped by the user
+                self.stopped.emit()
+            else:
                 result = json.loads(self.recognizer.FinalResult())
                 if "result" in result:
                     tokens = result["result"]
@@ -256,6 +262,7 @@ class RecognizerWorker(QObject):
                         process.kill()
                         process.wait()
 
+
     def transcribeSegments(self, file_path: str, segments: list):
         """
         Transcribe a list of pre-defined segments from an audio file.
@@ -280,10 +287,15 @@ class RecognizerWorker(QObject):
 
             text = " ".join([tok["word"] for tok in tokens])
             self.segment_transcribed.emit(text, [start, end], seg_id)
-        if not self._must_stop:
+
+        if self._must_stop:
+            # Stopped by the user
+            self.stopped.emit()
+        else:
             # The 'finished' signal should be sent only when
             # the recognizer wasn't interrupted
             self.finished.emit()
+
 
     def _transcribeSegment(
         self,
@@ -387,6 +399,7 @@ class RecognizerWorker(QObject):
             tok["end"] += start_time_seconds
             tok["lang"] = lang
         return tokens
+
 
     def stop(self) -> None:
         """Stop the current transcription"""
@@ -508,7 +521,10 @@ class VoskFileTranscriptionWorker(TaskWorker):
                                 segment = [tokens[0]["start"], tokens[-1]["end"]]
                                 self.new_utterance.emit(text, segment)
 
-            if not self._must_stop:
+            if self._must_stop:
+                # Stopped by the user
+                self.stopped.emit()
+            else:
                 result = json.loads(recognizer.FinalResult())
                 if "result" in result:
                     tokens = result["result"]
@@ -562,11 +578,12 @@ class TranscriptionService(QObject):
     progress = Signal(float)
     end_of_file = Signal()
     finished = Signal()
+    stopped = Signal()
 
     # Add signals to trigger worker methods
     start_file_transcription = Signal(str, float, bool)
     start_segments_transcription = Signal(str, list)
-    load_model = Signal(str)
+    load_model_requested = Signal(str)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -583,20 +600,24 @@ class TranscriptionService(QObject):
         self._recognizer_worker.progress.connect(self.progress)
         self._recognizer_worker.end_of_file.connect(self.end_of_file)
         self._recognizer_worker.finished.connect(self.finished)
+        self._recognizer_worker.stopped.connect(self.stopped)
 
         # Connect service's trigger signals to worker's slots
         self.start_file_transcription.connect(self._recognizer_worker.transcribe_file)
         self.start_segments_transcription.connect(
             self._recognizer_worker.transcribeSegments
         )
-        self.load_model.connect(self._recognizer_worker.load_model)
+        self.load_model_requested.connect(self._recognizer_worker.load_model)
 
         self._thread.start()
 
+
     @Slot(str)
     def loadModel(self, model_name: str) -> None:
+        logger.message(f"Loading model {model_name}")
         if model_name:
-            self.load_model.emit(model_name)
+            self.load_model_requested.emit(model_name)
+
 
     @Slot(str, float, bool)
     def transcribeFile(
@@ -604,12 +625,15 @@ class TranscriptionService(QObject):
     ) -> None:
         self.start_file_transcription.emit(file_path, start_time, is_hidden)
 
+
     @Slot(str, list)
     def transcribeSegments(self, file_path: str, segments: list):
         self.start_segments_transcription.emit(file_path, segments)
 
+
     def stop(self):
         self._recognizer_worker.stop()
+
 
     def cleanup(self):
         if self._thread.isRunning():

@@ -6,7 +6,6 @@ from PySide6.QtWidgets import QToolButton, QWidget
 
 from anaouder.settings import BUTTON_ICON_SIZE, BUTTON_SIZE
 
-
 # Flat button: no contour, a rounded highlight on hover/press,
 # and a tinted background when a checkable button is checked.
 # Neutral semi-transparent colors so it works on light and dark themes.

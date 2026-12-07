@@ -78,7 +78,7 @@ from anaouder.document_controller import DocumentController
 from anaouder.file_io.dialogs import FilePrompts
 from anaouder.file_io.file_manager import FileManager, FileOperationError
 from anaouder.hunspell import HunspellLoader
-from anaouder.interfaces import BlockType, Segment, SegmentId
+from anaouder.interfaces import Segment, SegmentId
 from anaouder.services.aligner import TextAligner
 from anaouder.services.logger import logger
 from anaouder.services.media_player_controller import MediaPlayerController
@@ -119,6 +119,7 @@ from anaouder.ui.text_widget import TextEditWidget
 from anaouder.ui.theme import theme
 from anaouder.ui.timecode_display import TimecodeWidget
 from anaouder.ui.toolbar_button import ToolbarButton
+from anaouder.ui.toolbars.top_toolbar import TopToolbar
 from anaouder.ui.video_widget import VideoWidget
 from anaouder.ui.waveform.waveform_widget import WaveformWidget
 
@@ -182,6 +183,7 @@ class MainWindow(QMainWindow):
 
         # Load model list for given language
         self.changeLanguage(DEFAULT_LANGUAGE)
+        # self.recognizer.loadModel(None)
 
         # Was the application closed properly last time ?
         safely_closed = app_settings.value("safely_closed", True, bool)
@@ -236,7 +238,6 @@ class MainWindow(QMainWindow):
     def _initialize_state(self) -> None:
         # Languages an models
         self.languages = lang.getLanguages()
-        self.available_models = []
 
         # Current opened file info
         self.file_path: Path | None = None
@@ -316,7 +317,14 @@ class MainWindow(QMainWindow):
         top_layout = QVBoxLayout()
         top_layout.setSpacing(0)
         top_layout.setContentsMargins(0, 0, 0, 0)
-        top_layout.addLayout(self._create_top_toolbar_layout())
+
+        self.top_toolbar = TopToolbar(self.action, self.languages)
+        # Connect signals
+        self.top_toolbar.language_changed.connect(self.changeLanguage)
+        self.top_toolbar.model_changed.connect(self.recognizer.loadModel)
+        self.top_toolbar.text_zoom_in_requested.connect(lambda: self.text_widget.zoomIn(1))
+        self.top_toolbar.text_zoom_out_requested.connect(lambda: self.text_widget.zoomOut(1))
+        top_layout.addWidget(self.top_toolbar)
 
         ## Text widget (left) and Video widget (right)
         self.text_video_splitter = CustomSplitter(Qt.Orientation.Horizontal)
@@ -445,6 +453,7 @@ class MainWindow(QMainWindow):
         self.recognizer.progress.connect(self.waveform.setRecognizerProgress)
         self.recognizer.progress.connect(self.onRecognizerProgress)
         self.recognizer.finished.connect(self.finishTranscriptionAction)
+        self.recognizer.stopped.connect(self.finishTranscriptionAction)
         self.recognizer.end_of_file.connect(self.onRecognizerEOF)
 
         # Aligner
@@ -662,147 +671,6 @@ class MainWindow(QMainWindow):
         coloring_subMenu.addAction(self.action.display_density)
 
 
-    def _create_top_toolbar_layout(self):
-        top_bar_layout = QHBoxLayout()
-        top_bar_layout.setContentsMargins(0, 2, 0, 2)
-        top_bar_layout.setSpacing(BUTTON_SPACING)
-        top_bar_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-
-        # Open/Save file buttons
-        file_buttons_layout = QHBoxLayout()
-        file_buttons_layout.setContentsMargins(BUTTON_MARGIN, 0, BUTTON_MARGIN, 0)
-        file_buttons_layout.setSpacing(BUTTON_SPACING)
-        file_buttons_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-
-        self.open_file_button = ToolbarButton()
-        self.open_file_button.setDefaultAction(self.action.open_file)
-        file_buttons_layout.addWidget(self.open_file_button)
-
-        self.save_file_button = ToolbarButton()
-        self.save_file_button.setDefaultAction(self.action.save)
-        file_buttons_layout.addWidget(self.save_file_button)
-
-        top_bar_layout.addLayout(file_buttons_layout)
-
-        # Undo/Redo actions and buttons
-        undo_redo_layout = QHBoxLayout()
-        undo_redo_layout.setContentsMargins(BUTTON_MARGIN, 0, BUTTON_MARGIN, 0)
-        undo_redo_layout.setSpacing(BUTTON_SPACING)
-        undo_redo_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-
-        self.undo_button = ToolbarButton()
-        self.undo_button.setDefaultAction(self.action.undo)
-        self.action.undo.setEnabled(False)
-        undo_redo_layout.addWidget(self.undo_button)
-
-        self.redo_button = ToolbarButton()
-        self.redo_button.setDefaultAction(self.action.redo)
-        self.action.redo.setEnabled(False)
-        undo_redo_layout.addWidget(self.redo_button)
-
-        top_bar_layout.addLayout(undo_redo_layout)
-        # top_bar_layout.addStretch(1)
-
-        # Transcription buttons
-        transcription_buttons_layout = QHBoxLayout()
-        transcription_buttons_layout.setContentsMargins(
-            BUTTON_MARGIN, 0, BUTTON_MARGIN, 0
-        )
-        transcription_buttons_layout.setSpacing(BUTTON_SPACING)
-        transcription_buttons_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-
-        self.transcribe_button = ToolbarButton()
-        self.transcribe_button.setDefaultAction(self.action.transcribe)
-
-        transcription_buttons_layout.addSpacing(4)
-        transcription_buttons_layout.addWidget(self.transcribe_button)
-
-        self.language_selection = QComboBox()
-        self.language_selection.addItems(self.languages)
-        self.language_selection.setSizeAdjustPolicy(
-            QComboBox.SizeAdjustPolicy.AdjustToContents
-        )
-        self.language_selection.currentIndexChanged.connect(
-            lambda i: self.changeLanguage(self.languages[i])
-        )
-        if FUTURE:
-            transcription_buttons_layout.addWidget(QLabel("Lang"))
-            transcription_buttons_layout.addWidget(self.language_selection)
-
-        transcription_buttons_layout.addSpacing(4)
-        transcription_buttons_layout.addWidget(
-            IconWidget(icons["head"], BUTTON_LABEL_SIZE)
-        )
-
-        self.model_selection = QComboBox()
-        # self.model_selection.addItems(self.available_models)
-        self.model_selection.setSizeAdjustPolicy(
-            QComboBox.SizeAdjustPolicy.AdjustToContents
-        )
-        self.model_selection.setToolTip(self.tr("Speech-to-text model"))
-        self.model_selection.currentTextChanged.connect(self.recognizer.loadModel)
-        transcription_buttons_layout.addWidget(self.model_selection)
-
-        transcription_buttons_layout.addWidget(
-            IconWidget(icons["numbers"], BUTTON_LABEL_SIZE)
-        )
-        self.normalization_checkbox = QCheckBox()
-        self.normalization_checkbox.setChecked(True)
-        self.normalization_checkbox.setToolTip(self.tr("Normalize numbers"))
-        transcription_buttons_layout.addWidget(self.normalization_checkbox)
-        transcription_buttons_layout.addSpacing(4)
-
-        top_bar_layout.addLayout(transcription_buttons_layout)
-        # top_bar_layout.addStretch(1)
-
-        # Text format buttons
-        format_buttons_layout = QHBoxLayout()
-        format_buttons_layout.setContentsMargins(BUTTON_MARGIN, 0, BUTTON_MARGIN, 0)
-        format_buttons_layout.setSpacing(BUTTON_SPACING)
-        format_buttons_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-
-        italic_button = ToolbarButton()
-        italic_button.setDefaultAction(self.action.italic)
-        format_buttons_layout.addWidget(italic_button)
-
-        bold_button = ToolbarButton()
-        bold_button.setDefaultAction(self.action.bold)
-        format_buttons_layout.addWidget(bold_button)
-
-        newline_button = ToolbarButton()
-        newline_button.setDefaultAction(self.action.insert_newline)
-        format_buttons_layout.addWidget(newline_button)
-
-        dash_button = ToolbarButton()
-        dash_button.setDefaultAction(self.action.insert_em_dash)
-        format_buttons_layout.addWidget(dash_button)
-
-        top_bar_layout.addLayout(format_buttons_layout)
-        top_bar_layout.addStretch(1)
-
-        # Text zoom buttons
-        view_buttons_layout = QHBoxLayout()
-        view_buttons_layout.setContentsMargins(BUTTON_MARGIN, 0, BUTTON_MARGIN, 0)
-        view_buttons_layout.setSpacing(BUTTON_SPACING)
-        view_buttons_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-
-        view_buttons_layout.addWidget(IconWidget(icons["font"], BUTTON_LABEL_SIZE))
-        text_zoom_out_button = ToolbarButton()
-        text_zoom_out_button.setIcon(icons["zoom_out"])
-        text_zoom_out_button.setToolTip(app_strings.TR_ZOOM_OUT)
-        text_zoom_out_button.clicked.connect(lambda: self.text_widget.zoomOut(1))
-        view_buttons_layout.addWidget(text_zoom_out_button)
-
-        text_zoom_in_button = ToolbarButton()
-        text_zoom_in_button.setIcon(icons["zoom_in"])
-        text_zoom_in_button.setToolTip(app_strings.TR_ZOOM_IN)
-        text_zoom_in_button.clicked.connect(lambda: self.text_widget.zoomIn(1))
-        view_buttons_layout.addWidget(text_zoom_in_button)
-
-        top_bar_layout.addLayout(view_buttons_layout)
-        return top_bar_layout
-
-
     def _create_media_toolbar_layout(self):
         media_toolbar_layout = QHBoxLayout()
         media_toolbar_layout.setContentsMargins(0, 2, 0, 0)
@@ -983,8 +851,8 @@ class MainWindow(QMainWindow):
         return media_toolbar_layout
 
 
-    def check_models(self) -> None:
-        if len(self.available_models) == 0:
+    def promptFirstModel(self) -> None:
+        if self.top_toolbar.model_selection.count() == 0:
             # Ask user to download a first model
             msg_box = QMessageBox(self)
             msg_box.setIcon(QMessageBox.Icon.Question)
@@ -1031,16 +899,14 @@ class MainWindow(QMainWindow):
 
 
     def changeLanguage(self, language: str) -> None:
+        logger.debug(f"MainWindow.changeLanguage {language}")
         # This shouldn't be called when a recognizer worker is running
         lang.loadLanguage(language)
 
-        if self.language_selection.currentText() != language:
-            self.language_selection.setCurrentIndex(self.languages.index(language))
+        self.top_toolbar.setLanguage(language)
 
-        # Add this language's models in the model combo-box
-        self.available_models = lang.getCachedModelList()
-        self.model_selection.clear()
-        self.model_selection.addItems(self.available_models)
+        # Prompt the user to download a model if there is none for the language
+        self.promptFirstModel()
 
 
     def onSaveFile(self) -> bool:
@@ -1399,8 +1265,9 @@ class MainWindow(QMainWindow):
             self.scene_detect_action.setChecked(False)
 
         # Stop the recognizer
-        if self.transcribe_button.isChecked():
-            self.transcribe_button.setChecked(False)
+        self.recognizer.stop()
+        # if self.transcribe_button.isChecked():
+        #     self.transcribe_button.setChecked(False)
 
         if self.media_controller.loadMedia(media_path):
             self.media_path = media_path
@@ -1577,42 +1444,21 @@ class MainWindow(QMainWindow):
 
     def onExportSrt(self):
         self.file_manager.export_to_text_format(
-            self.media_path, self.getUtterancesForExport(), "srt"
+            self.media_path, self.document_controller.getUtterancesForExport(),
+            "srt"
         )
 
     def onExportEaf(self):
         self.file_manager.export_to_text_format(
-            self.media_path, self.getUtterancesForExport(), "eaf"
+            self.media_path, self.document_controller.getUtterancesForExport(),
+            "eaf"
         )
 
     def onExportTxt(self):
         self.file_manager.export_to_text_format(
-            self.media_path, self.getUtterancesForExport(), "txt"
+            self.media_path, self.document_controller.getUtterancesForExport(),
+            "txt"
         )
-
-
-    def getUtterancesForExport(self) -> list[tuple[str, Segment]]:
-        """Return all sentences and segments for export"""
-        utterances = []
-        block = self.text_widget.document().firstBlock()
-        while block.isValid():
-            if self.document_controller.getBlockType(block) in (
-                BlockType.ALIGNED,
-                BlockType.METADATA_ONLY,
-            ):
-                text = self.text_widget.getBlockHtmlAndMask(block)[0]
-
-                # Remove extra spaces
-                lines = [" ".join(line.split()) for line in text.split(LINE_BREAK)]
-                text = LINE_BREAK.join(lines)
-
-                block_id = self.document_controller.getBlockId(block)
-                segment = self.document_controller.getSegment(block_id)
-                utterances.append((text, segment))
-
-            block = block.next()
-        return utterances
-
 
     def onExportAudioSegments(self):
         logger.debug("Export audio segments")
@@ -2228,14 +2074,14 @@ class MainWindow(QMainWindow):
 
         block = self.document_controller.getBlockById(segment_id)
         if block:
-            text = lang.postProcessText(text, self.normalization_checkbox.isChecked())
+            text = lang.postProcessText(text, self.top_toolbar.normalization_checkbox.isChecked())
             if not text:
                 text = "*"
             self.undo_stack.push(ReplaceTextCommand(self.text_widget, block, text))
 
 
     def newSegmentTranscribed(self, text, segment) -> None:
-        text = lang.postProcessText(text, self.normalization_checkbox.isChecked())
+        text = lang.postProcessText(text, self.top_toolbar.normalization_checkbox.isChecked())
         segment_start, segment_end = segment
 
         # Sync segment boundaries to frame rate
@@ -2255,6 +2101,7 @@ class MainWindow(QMainWindow):
 
     def toggleTranscribe(self, toggled, is_hidden) -> None:
         logger.debug(f"toggleTranscribe({toggled=}, {is_hidden=})")
+
         if toggled:
             if is_hidden:
                 self.toggleHiddenTranscription(toggled)
@@ -2492,7 +2339,7 @@ class MainWindow(QMainWindow):
             app_settings.setValue("safely_closed", True)
 
         except Exception as e:
-            print(f"Error during closeEvent cleanup: {e}")
+            logger.warning(f"Error during closeEvent cleanup: {e}")
 
         return super().closeEvent(event)
 
@@ -2727,7 +2574,7 @@ def main(argv: list):
     except ImportError:
         pass
 
-    window.check_models()
+    window.promptFirstModel()
 
     return app.exec()
 
