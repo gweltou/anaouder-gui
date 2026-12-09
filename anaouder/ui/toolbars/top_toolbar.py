@@ -11,16 +11,15 @@ from PySide6.QtWidgets import (
 from anaouder import lang
 from anaouder.actions import ActionManager
 from anaouder.services.logger import logger
-from anaouder.settings import FUTURE
+from anaouder.settings import (
+    BUTTON_LABEL_SIZE,
+    BUTTON_MARGIN,
+    BUTTON_SPACING,
+    FUTURE,
+)
 from anaouder.strings import app_strings
 from anaouder.ui.icons import IconWidget, icons
 from anaouder.ui.toolbars.button import ToolbarButton
-
-# UI settings
-# Sizes are in pixels
-BUTTON_SPACING = 2
-BUTTON_MARGIN = 8
-BUTTON_LABEL_SIZE = 18
 
 
 class TopToolbar(QWidget):
@@ -45,11 +44,11 @@ class TopToolbar(QWidget):
         self._build_layout()
 
 
-    def _build_layout(self):
-        self.main_layout = QHBoxLayout(self)
-        self.main_layout.setContentsMargins(0, 2, 0, 2)
-        self.main_layout.setSpacing(BUTTON_SPACING)
-        self.main_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
+    def _build_layout(self) -> None:
+        main_layout = QHBoxLayout(self)
+        main_layout.setContentsMargins(0, 2, 0, 2)
+        main_layout.setSpacing(BUTTON_SPACING)
+        main_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
         # Open/Save file buttons
         file_buttons_layout = QHBoxLayout()
@@ -65,7 +64,7 @@ class TopToolbar(QWidget):
         save_file_button.setDefaultAction(self.action.save)
         file_buttons_layout.addWidget(save_file_button)
 
-        self.main_layout.addLayout(file_buttons_layout)
+        main_layout.addLayout(file_buttons_layout)
 
         # Undo/Redo actions and buttons
         undo_redo_layout = QHBoxLayout()
@@ -83,7 +82,7 @@ class TopToolbar(QWidget):
         self.action.redo.setEnabled(False)
         undo_redo_layout.addWidget(redo_button)
 
-        self.main_layout.addLayout(undo_redo_layout)
+        main_layout.addLayout(undo_redo_layout)
         # top_bar_layout.addStretch(1)
 
         # Transcription buttons
@@ -133,7 +132,7 @@ class TopToolbar(QWidget):
         transcription_buttons_layout.addWidget(self.normalization_checkbox)
         transcription_buttons_layout.addSpacing(4)
 
-        self.main_layout.addLayout(transcription_buttons_layout)
+        main_layout.addLayout(transcription_buttons_layout)
         # top_bar_layout.addStretch(1)
 
         # Text format buttons
@@ -158,8 +157,8 @@ class TopToolbar(QWidget):
         dash_button.setDefaultAction(self.action.insert_em_dash)
         format_buttons_layout.addWidget(dash_button)
 
-        self.main_layout.addLayout(format_buttons_layout)
-        self.main_layout.addStretch(1)
+        main_layout.addLayout(format_buttons_layout)
+        main_layout.addStretch(1)
 
         # Text zoom buttons
         view_buttons_layout = QHBoxLayout()
@@ -180,7 +179,7 @@ class TopToolbar(QWidget):
         text_zoom_in_button.clicked.connect(self.text_zoom_in_requested)
         view_buttons_layout.addWidget(text_zoom_in_button)
 
-        self.main_layout.addLayout(view_buttons_layout)
+        main_layout.addLayout(view_buttons_layout)
 
 
     def setLanguage(self, language: str):

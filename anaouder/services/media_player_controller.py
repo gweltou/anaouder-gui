@@ -294,14 +294,9 @@ class MediaPlayerController(QObject):
         return self.state.looping
 
 
-    def toggleLooping(self) -> bool:
-        """Toggle looping state.
-
-        Returns:
-            New looping state
-        """
-        self.state.looping = not self.state.looping
-        return self.state.looping
+    def toggleLooping(self, checked: bool) -> None:
+        """Toggle looping state"""
+        self.state.looping = checked
 
 
     def isPlaying(self) -> bool:

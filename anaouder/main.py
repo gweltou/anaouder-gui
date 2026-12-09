@@ -117,9 +117,7 @@ from anaouder.ui.parameters_dialog import ParametersDialog
 from anaouder.ui.text_highlighter import Highlighter
 from anaouder.ui.text_widget import TextEditWidget
 from anaouder.ui.theme import theme
-from anaouder.ui.timecode_display import TimecodeWidget
-from anaouder.ui.toolbar_button import ToolbarButton
-from anaouder.ui.toolbars.top_toolbar import TopToolbar
+from anaouder.ui.toolbars import MediaToolbar, TopToolbar
 from anaouder.ui.video_widget import VideoWidget
 from anaouder.ui.waveform.waveform_widget import WaveformWidget
 
@@ -232,7 +230,7 @@ class MainWindow(QMainWindow):
         switchIconTheme(color_scheme == Qt.ColorScheme.Dark)
         self.text_widget.updateThemeColors()
         self.waveform.updateThemeColors()
-        self.timecode_widget.updateThemeColors()
+        self.media_toolbar.timecode_widget.updateThemeColors()
 
 
     def _initialize_state(self) -> None:
@@ -313,13 +311,13 @@ class MainWindow(QMainWindow):
 
         self._create_main_menu()
 
-        ## Top toolbar
+        ## ------ Top toolbar
         top_layout = QVBoxLayout()
         top_layout.setSpacing(0)
         top_layout.setContentsMargins(0, 0, 0, 0)
 
-        self.top_toolbar = TopToolbar(self.action, self.languages)
-        # Connect signals
+        self.top_toolbar = TopToolbar(self.action, self.languages, parent=self)
+        # Top Toolbar signals
         self.top_toolbar.language_changed.connect(self.changeLanguage)
         self.top_toolbar.model_changed.connect(self.recognizer.loadModel)
         self.top_toolbar.text_zoom_in_requested.connect(lambda: self.text_widget.zoomIn(1))
@@ -336,11 +334,41 @@ class MainWindow(QMainWindow):
         self.top_widget = QWidget()
         self.top_widget.setLayout(top_layout)
 
-        ## Media toolbar, transport and waveform widget
         bottom_layout = QVBoxLayout()
         bottom_layout.setSpacing(0)
         bottom_layout.setContentsMargins(0, 0, 0, 0)
-        bottom_layout.addLayout(self._create_media_toolbar_layout())
+
+        ## ------ Media toolbar, transport and waveform widget
+        self.media_toolbar = MediaToolbar(self.action, parent=self)
+        # Media Toolbar signals
+        self.media_toolbar.toggle_selecting_requested.connect(self.waveform.setSelecting)
+        self.media_toolbar.utterance_from_selection_requested.connect(
+            self.newUtteranceFromSelection
+        )
+        self.media_toolbar.delete_utterance_requested.connect(
+            lambda: self.document_controller.deleteUtterances(
+                self.waveform.active_segments
+            )
+        )
+        self.media_toolbar.snapping_toggled.connect(self.waveform.toggleSnapping)
+        self.media_toolbar.play_first_requested.connect(self.backAction)
+        self.media_toolbar.play_previous_requested.connect(self.playPreviousSegment)
+        self.media_toolbar.play_next_requested.connect(self.playNextSegment)
+        self.media_toolbar.looping_toggled.connect(self.media_controller.toggleLooping)
+        self.media_toolbar.audio_volume_changed.connect(
+            lambda val: self.media_controller.setVolume(val / 100.0)
+        )
+        self.media_toolbar.audio_rate_changed.connect(
+            lambda val: self.media_controller.setPlaybackRate(0.5 + (val**2) / 200)
+        )
+        self.media_toolbar.waveform_zoom_out_requested.connect(
+            lambda: self.waveform.zoomOut(1.333)
+        )
+        self.media_toolbar.waveform_zoom_in_requested.connect(
+            lambda: self.waveform.zoomIn(1.333)
+        )
+
+        bottom_layout.addWidget(self.media_toolbar)
         bottom_layout.addWidget(self.waveform)
         self.bottom_widget = QWidget()
         self.bottom_widget.setLayout(bottom_layout)
@@ -439,7 +467,7 @@ class MainWindow(QMainWindow):
 
         # Media controller
         self.media_controller.position_changed.connect(self.onPlayerPositionChanged)
-        self.media_controller.position_changed.connect(self.timecode_widget.setTime)
+        self.media_controller.position_changed.connect(self.media_toolbar.timecode_widget.setTime)
         self.media_controller.position_changed.connect(
             self.text_widget.updatePlayerPosition
         )
@@ -474,10 +502,10 @@ class MainWindow(QMainWindow):
         self.action.insert_em_dash_requested.connect(self.text_widget.insertEmDash)
 
         # Waveform widget
-        self.waveform.selection_ended.connect(
-            lambda: self.selection_button.setChecked(False)
-        )
-        self.waveform.toggle_selection.connect(self.selection_button.toggle)
+        # self.waveform.selection_ended.connect(
+        #     lambda: self.selection_button.setChecked(False)
+        # )
+        self.waveform.toggle_selection.connect(self.media_toolbar.selection_button.toggle)
         self.waveform.new_utterance_from_selection.connect(
             self.newUtteranceFromSelection
         )
@@ -487,13 +515,10 @@ class MainWindow(QMainWindow):
             self.updateSegmentInfoResizing
         )
         self.waveform.select_segments.connect(self.select_from_waveform)
-        self.waveform.stop_follow.connect(self.toggleFollowPlayhead)
+        self.waveform.stop_follow.connect(self.toggleFollowPlayhead)    # If the waveform is moved manually
         self.action.split_at_playhead_requested.connect(self.document_controller.splitUtteranceAtPlayhead)
         self.action.move_segment_head_requested.connect(self.document_controller.moveHead)
         self.action.move_segment_tail_requested.connect(self.document_controller.moveTail)
-
-        # Timecode display
-        self.timecode_widget.timeChanged.connect(self.onTimecodeDisplayChanged)
 
         # Logger
         logger.message_requested.connect(self.setStatusMessage)
@@ -671,184 +696,184 @@ class MainWindow(QMainWindow):
         coloring_subMenu.addAction(self.action.display_density)
 
 
-    def _create_media_toolbar_layout(self):
-        media_toolbar_layout = QHBoxLayout()
-        media_toolbar_layout.setContentsMargins(0, 2, 0, 0)
-        media_toolbar_layout.setSpacing(BUTTON_SPACING * 8)
-        media_toolbar_layout.addStretch(1)
-
-        # Segment action buttons
-        segment_buttons_layout = QHBoxLayout()
-        # segment_buttons_layout.setContentsMargins(BUTTON_MARGIN, 0, BUTTON_MARGIN, 0)
-        segment_buttons_layout.setSpacing(BUTTON_SPACING)
-
-        self.selection_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        self.selection_button.setIcon(icons["select"])
-        self.selection_button.setToolTip(
-            self.tr("Create a selection") + f" &lt;{shortcuts['select'].toString()}&gt;"
-        )
-        self.selection_button.setCheckable(True)
-        self.selection_button.toggled.connect(self.toggleCreateSelection)
-        segment_buttons_layout.addWidget(self.selection_button)
-
-        self.add_segment_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        self.add_segment_button.setIcon(icons["add_segment"])
-        self.add_segment_button.setToolTip(
-            self.tr("Create segment from selection") + " &lt;A&gt;"
-        )
-        self.add_segment_button.clicked.connect(self.newUtteranceFromSelection)
-        segment_buttons_layout.addWidget(self.add_segment_button)
-
-        self.del_segment_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        self.del_segment_button.setIcon(icons["trash"])
-        self.del_segment_button.setToolTip(
-            self.tr("Delete segment")
-            + f" &lt;{QKeySequence(Qt.Key.Key_Delete).toString()}&gt;/&lt;{QKeySequence(Qt.Key.Key_Backspace).toString()}&gt;"
-        )
-        self.del_segment_button.clicked.connect(
-            lambda: self.document_controller.deleteUtterances(
-                self.waveform.active_segments
-            )
-        )
-        segment_buttons_layout.addWidget(self.del_segment_button)
-
-        # Snapping checkbox
-        segment_buttons_layout.addWidget(IconWidget(icons["magnet"], BUTTON_LABEL_SIZE))
-        self.snapping_checkbox = QCheckBox()
-        self.snapping_checkbox.setChecked(True)
-        self.snapping_checkbox.setToolTip(self.tr("Snap to video frames"))
-        self.snapping_checkbox.toggled.connect(
-            lambda checked: self.waveform.toggleSnapping(checked)
-        )
-        segment_buttons_layout.addWidget(self.snapping_checkbox)
-
-        media_toolbar_layout.addLayout(segment_buttons_layout)
-
-        # Play buttons
-        play_buttons_layout = QHBoxLayout()
-        # play_buttons_layout.setContentsMargins(BUTTON_MARGIN, 0, BUTTON_MARGIN, 0)
-        play_buttons_layout.setSpacing(BUTTON_SPACING)
-        play_buttons_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-
-        back_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        back_button.setIcon(icons["back"])
-        back_button.setToolTip(self.tr("Go to first utterance"))
-        back_button.clicked.connect(self.backAction)
-        play_buttons_layout.addWidget(back_button)
-
-        # buttonsLayout.addSpacerItem(QSpacerItem())
-        prev_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        prev_button.setIcon(icons["previous"])
-        shortcut_tooltip_str = shortcuts["play_prev"].toString().replace("Up", "⬆️")
-        prev_button.setToolTip(
-            self.tr("Previous utterance") + f" &lt;{shortcut_tooltip_str}&gt;"
-        )
-        prev_button.setShortcut(shortcuts["play_prev"])
-        prev_button.clicked.connect(self.playPreviousSegment)
-        play_buttons_layout.addWidget(prev_button)
-
-        self.play_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        self.play_button.setDefaultAction(self.action.play_pause)
-        play_buttons_layout.addWidget(self.play_button)
-
-        next_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        next_button.setIcon(icons["next"])
-        shortcut_tooltip_str = shortcuts["play_next"].toString().replace("Down", "⬇️")
-        next_button.setToolTip(
-            self.tr("Next utterance") + f" &lt;{shortcut_tooltip_str}&gt;"
-        )
-        next_button.setShortcut(shortcuts["play_next"])
-        next_button.clicked.connect(self.playNextSegment)
-        play_buttons_layout.addWidget(next_button)
-
-        self.looping_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        self.looping_button.setCheckable(True)
-        self.looping_button.setIcon(icons["loop"])
-        self.looping_button.setToolTip(
-            self.tr("Loop") + f" &lt;{shortcuts['loop'].toString()}&gt;"
-        )
-        self.looping_button.setShortcut(shortcuts["loop"])
-        self.looping_button.toggled.connect(self.toggleLooping)
-        play_buttons_layout.addWidget(self.looping_button)
-
-        media_toolbar_layout.addLayout(play_buttons_layout)
-
-        # Timecode Display
-        self.timecode_widget = TimecodeWidget(self)
-        media_toolbar_layout.addWidget(self.timecode_widget)
-
-        # Volume and Speed dials
-        dial_layout = QHBoxLayout()
-        dial_layout.setSpacing(BUTTON_SPACING)
-
-        volume_dial = QDial()
-        volume_dial.setMaximumSize(QSize(DIAL_SIZE, DIAL_SIZE))
-        volume_dial.setNotchesVisible(True)
-        volume_dial.setNotchTarget(5)
-        volume_dial.setToolTip(self.tr("Audio volume"))
-        volume_dial.setValue(100)
-        volume_dial.valueChanged.connect(
-            lambda val: self.media_controller.setVolume(val / 100.0)
-        )
-        dial_layout.addWidget(IconWidget(icons["volume"], BUTTON_LABEL_SIZE))
-        dial_layout.addWidget(volume_dial)
-        media_toolbar_layout.addLayout(dial_layout)
-
-        dial_layout = QHBoxLayout()
-        dial_layout.setSpacing(BUTTON_SPACING)
-
-        speed_dial = QDial()
-        speed_dial.setMaximumSize(QSize(DIAL_SIZE, DIAL_SIZE))
-        speed_dial.setRange(0, 20)
-        speed_dial.setValue(10)
-        speed_dial.setNotchesVisible(True)
-        speed_dial.setNotchTarget(4)
-        speed_dial.setToolTip(self.tr("Audio speed"))
-        speed_dial.valueChanged.connect(
-            lambda val: self.media_controller.setPlaybackRate(0.5 + (val**2) / 200)
-        )
-        dial_layout.addWidget(IconWidget(icons["rabbit"], BUTTON_LABEL_SIZE))
-        dial_layout.addWidget(speed_dial)
-        media_toolbar_layout.addLayout(dial_layout)
-
-        # View buttons
-        view_buttons_layout = QHBoxLayout()
-        view_buttons_layout.setContentsMargins(0, 0, BUTTON_MARGIN, 0)
-        view_buttons_layout.setSpacing(BUTTON_SPACING)
-        view_buttons_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
-
-        ## Follow playhead button
-        self.addAction(self.action.follow_playhead)
-        self.follow_playhead_button = ToolbarButton()
-        self.follow_playhead_button.setDefaultAction(self.action.follow_playhead)
-        view_buttons_layout.addWidget(self.follow_playhead_button)
-        view_buttons_layout.addSpacing(BUTTON_SPACING)
-
-        ## Zoom out
-        view_buttons_layout.addWidget(IconWidget(icons["waveform"], BUTTON_LABEL_SIZE))
-        wave_zoom_out_button = ToolbarButton()
-        wave_zoom_out_button.setIcon(icons["zoom_out"])
-        wave_zoom_out_button.setToolTip(
-            app_strings.TR_ZOOM_OUT
-            + f" &lt;{QKeySequence(QKeySequence.StandardKey.ZoomOut).toString()}&gt;"
-        )
-        wave_zoom_out_button.clicked.connect(lambda: self.waveform.zoomOut(1.333))
-        view_buttons_layout.addWidget(wave_zoom_out_button)
-
-        ## Zoom in
-        wave_zoom_in_button = ToolbarButton()
-        wave_zoom_in_button.setIcon(icons["zoom_in"])
-        wave_zoom_in_button.setToolTip(
-            app_strings.TR_ZOOM_IN
-            + f" &lt;{QKeySequence(QKeySequence.StandardKey.ZoomIn).toString()}&gt;"
-        )
-        wave_zoom_in_button.clicked.connect(lambda: self.waveform.zoomIn(1.333))
-        view_buttons_layout.addWidget(wave_zoom_in_button)
-
-        media_toolbar_layout.addStretch(1)
-        media_toolbar_layout.addLayout(view_buttons_layout)
-
-        return media_toolbar_layout
+#     def _create_media_toolbar_layout(self):
+#         media_toolbar_layout = QHBoxLayout()
+#         media_toolbar_layout.setContentsMargins(0, 2, 0, 0)
+#         media_toolbar_layout.setSpacing(BUTTON_SPACING * 8)
+#         media_toolbar_layout.addStretch(1)
+#
+#         # Segment action buttons
+#         segment_buttons_layout = QHBoxLayout()
+#         # segment_buttons_layout.setContentsMargins(BUTTON_MARGIN, 0, BUTTON_MARGIN, 0)
+#         segment_buttons_layout.setSpacing(BUTTON_SPACING)
+#
+#         self.selection_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
+#         self.selection_button.setIcon(icons["select"])
+#         self.selection_button.setToolTip(
+#             self.tr("Create a selection") + f" &lt;{shortcuts['select'].toString()}&gt;"
+#         )
+#         self.selection_button.setCheckable(True)
+#         self.selection_button.toggled.connect(self.toggleCreateSelection)
+#         segment_buttons_layout.addWidget(self.selection_button)
+#
+#         self.add_segment_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
+#         self.add_segment_button.setIcon(icons["add_segment"])
+#         self.add_segment_button.setToolTip(
+#             self.tr("Create segment from selection") + " &lt;A&gt;"
+#         )
+#         self.add_segment_button.clicked.connect(self.newUtteranceFromSelection)
+#         segment_buttons_layout.addWidget(self.add_segment_button)
+#
+#         self.del_segment_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
+#         self.del_segment_button.setIcon(icons["trash"])
+#         self.del_segment_button.setToolTip(
+#             self.tr("Delete segment")
+#             + f" &lt;{QKeySequence(Qt.Key.Key_Delete).toString()}&gt;/&lt;{QKeySequence(Qt.Key.Key_Backspace).toString()}&gt;"
+#         )
+#         self.del_segment_button.clicked.connect(
+#             lambda: self.document_controller.deleteUtterances(
+#                 self.waveform.active_segments
+#             )
+#         )
+#         segment_buttons_layout.addWidget(self.del_segment_button)
+#
+#         # Snapping checkbox
+#         segment_buttons_layout.addWidget(IconWidget(icons["magnet"], BUTTON_LABEL_SIZE))
+#         self.snapping_checkbox = QCheckBox()
+#         self.snapping_checkbox.setChecked(True)
+#         self.snapping_checkbox.setToolTip(self.tr("Snap to video frames"))
+#         self.snapping_checkbox.toggled.connect(
+#             lambda checked: self.waveform.toggleSnapping(checked)
+#         )
+#         segment_buttons_layout.addWidget(self.snapping_checkbox)
+#
+#         media_toolbar_layout.addLayout(segment_buttons_layout)
+#
+#         # Play buttons
+#         play_buttons_layout = QHBoxLayout()
+#         # play_buttons_layout.setContentsMargins(BUTTON_MARGIN, 0, BUTTON_MARGIN, 0)
+#         play_buttons_layout.setSpacing(BUTTON_SPACING)
+#         play_buttons_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
+#
+#         back_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
+#         back_button.setIcon(icons["back"])
+#         back_button.setToolTip(self.tr("Go to first utterance"))
+#         back_button.clicked.connect(self.backAction)
+#         play_buttons_layout.addWidget(back_button)
+#
+#         # buttonsLayout.addSpacerItem(QSpacerItem())
+#         prev_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
+#         prev_button.setIcon(icons["previous"])
+#         shortcut_tooltip_str = shortcuts["play_prev"].toString().replace("Up", "⬆️")
+#         prev_button.setToolTip(
+#             self.tr("Previous utterance") + f" &lt;{shortcut_tooltip_str}&gt;"
+#         )
+#         prev_button.setShortcut(shortcuts["play_prev"])
+#         prev_button.clicked.connect(self.playPreviousSegment)
+#         play_buttons_layout.addWidget(prev_button)
+#
+#         self.play_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
+#         self.play_button.setDefaultAction(self.action.play_pause)
+#         play_buttons_layout.addWidget(self.play_button)
+#
+#         next_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
+#         next_button.setIcon(icons["next"])
+#         shortcut_tooltip_str = shortcuts["play_next"].toString().replace("Down", "⬇️")
+#         next_button.setToolTip(
+#             self.tr("Next utterance") + f" &lt;{shortcut_tooltip_str}&gt;"
+#         )
+#         next_button.setShortcut(shortcuts["play_next"])
+#         next_button.clicked.connect(self.playNextSegment)
+#         play_buttons_layout.addWidget(next_button)
+#
+#         self.looping_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
+#         self.looping_button.setCheckable(True)
+#         self.looping_button.setIcon(icons["loop"])
+#         self.looping_button.setToolTip(
+#             self.tr("Loop") + f" &lt;{shortcuts['loop'].toString()}&gt;"
+#         )
+#         self.looping_button.setShortcut(shortcuts["loop"])
+#         self.looping_button.toggled.connect(self.toggleLooping)
+#         play_buttons_layout.addWidget(self.looping_button)
+#
+#         media_toolbar_layout.addLayout(play_buttons_layout)
+#
+#         # Timecode Display
+#         self.timecode_widget = TimecodeWidget(self)
+#         media_toolbar_layout.addWidget(self.timecode_widget)
+#
+#         # Volume and Speed dials
+#         dial_layout = QHBoxLayout()
+#         dial_layout.setSpacing(BUTTON_SPACING)
+#
+#         volume_dial = QDial()
+#         volume_dial.setMaximumSize(QSize(DIAL_SIZE, DIAL_SIZE))
+#         volume_dial.setNotchesVisible(True)
+#         volume_dial.setNotchTarget(5)
+#         volume_dial.setToolTip(self.tr("Audio volume"))
+#         volume_dial.setValue(100)
+#         volume_dial.valueChanged.connect(
+#             lambda val: self.media_controller.setVolume(val / 100.0)
+#         )
+#         dial_layout.addWidget(IconWidget(icons["volume"], BUTTON_LABEL_SIZE))
+#         dial_layout.addWidget(volume_dial)
+#         media_toolbar_layout.addLayout(dial_layout)
+#
+#         dial_layout = QHBoxLayout()
+#         dial_layout.setSpacing(BUTTON_SPACING)
+#
+#         speed_dial = QDial()
+#         speed_dial.setMaximumSize(QSize(DIAL_SIZE, DIAL_SIZE))
+#         speed_dial.setRange(0, 20)
+#         speed_dial.setValue(10)
+#         speed_dial.setNotchesVisible(True)
+#         speed_dial.setNotchTarget(4)
+#         speed_dial.setToolTip(self.tr("Audio speed"))
+#         speed_dial.valueChanged.connect(
+#             lambda val: self.media_controller.setPlaybackRate(0.5 + (val**2) / 200)
+#         )
+#         dial_layout.addWidget(IconWidget(icons["rabbit"], BUTTON_LABEL_SIZE))
+#         dial_layout.addWidget(speed_dial)
+#         media_toolbar_layout.addLayout(dial_layout)
+#
+#         # View buttons
+#         view_buttons_layout = QHBoxLayout()
+#         view_buttons_layout.setContentsMargins(0, 0, BUTTON_MARGIN, 0)
+#         view_buttons_layout.setSpacing(BUTTON_SPACING)
+#         view_buttons_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
+#
+#         ## Follow playhead button
+#         self.addAction(self.action.follow_playhead)
+#         self.follow_playhead_button = ToolbarButton()
+#         self.follow_playhead_button.setDefaultAction(self.action.follow_playhead)
+#         view_buttons_layout.addWidget(self.follow_playhead_button)
+#         view_buttons_layout.addSpacing(BUTTON_SPACING)
+#
+#         ## Zoom out
+#         view_buttons_layout.addWidget(IconWidget(icons["waveform"], BUTTON_LABEL_SIZE))
+#         wave_zoom_out_button = ToolbarButton()
+#         wave_zoom_out_button.setIcon(icons["zoom_out"])
+#         wave_zoom_out_button.setToolTip(
+#             app_strings.TR_ZOOM_OUT
+#             + f" &lt;{QKeySequence(QKeySequence.StandardKey.ZoomOut).toString()}&gt;"
+#         )
+#         wave_zoom_out_button.clicked.connect(lambda: self.waveform.zoomOut(1.333))
+#         view_buttons_layout.addWidget(wave_zoom_out_button)
+#
+#         ## Zoom in
+#         wave_zoom_in_button = ToolbarButton()
+#         wave_zoom_in_button.setIcon(icons["zoom_in"])
+#         wave_zoom_in_button.setToolTip(
+#             app_strings.TR_ZOOM_IN
+#             + f" &lt;{QKeySequence(QKeySequence.StandardKey.ZoomIn).toString()}&gt;"
+#         )
+#         wave_zoom_in_button.clicked.connect(lambda: self.waveform.zoomIn(1.333))
+#         view_buttons_layout.addWidget(wave_zoom_in_button)
+#
+#         media_toolbar_layout.addStretch(1)
+#         media_toolbar_layout.addLayout(view_buttons_layout)
+#
+#         return media_toolbar_layout
 
 
     def promptFirstModel(self) -> None:
@@ -1065,7 +1090,7 @@ class MainWindow(QMainWindow):
         if not keep_media:
             self.waveform.clear()
             self.document_controller.setMediaPath(None)
-            self.timecode_widget.setFps(100)
+            self.media_toolbar.timecode_widget.setFps(100)
 
         self.file_path = file_path
 
@@ -1331,7 +1356,7 @@ class MainWindow(QMainWindow):
 
             self.waveform.fps = media_metadata["fps"]
 
-            self.timecode_widget.setFps(media_metadata["fps"])
+            self.media_toolbar.timecode_widget.setFps(media_metadata["fps"])
 
             self.status_media_fps_label.setText(
                 f"{self.waveform.fps:.2f} {app_strings.TR_UNIT_FPS}"
@@ -1345,7 +1370,7 @@ class MainWindow(QMainWindow):
             # Disable unusable actions
             self.scene_detect_action.setEnabled(False)
 
-            self.timecode_widget.setFps(100)
+            self.media_toolbar.timecode_widget.setFps(100)
 
             self.status_media_fps_label.setText(self.tr("No image"))
             self.status_media_fps_label.setToolTip("")
@@ -1357,7 +1382,7 @@ class MainWindow(QMainWindow):
             if self.waveform.fps > 0.0:
                 offset_s += int(frames) / self.waveform.fps
             self.waveform.setTimeOffset(offset_s)
-            self.timecode_widget.setTimeOffset(offset_s)
+            self.media_toolbar.timecode_widget.setTimeOffset(offset_s)
 
         # Transcription progress
         if "transcription_progress" in media_metadata:
@@ -2014,11 +2039,6 @@ class MainWindow(QMainWindow):
             self.deselectUtterances()
 
 
-    def toggleCreateSelection(self, checked: bool) -> None:
-        logger.debug(f"Toggle create selection: {checked=}")
-        self.waveform.setSelecting(checked)
-
-
     @Slot()
     def newUtteranceFromSelection(self):
         """Create a new segment from waveform selection"""
@@ -2234,16 +2254,16 @@ class MainWindow(QMainWindow):
             self.text_widget.highlighter.setHunspellDictionary(None)
 
 
-    def toggleLooping(self) -> None:
-        self.media_controller.toggleLooping()
-        self.looping_button.blockSignals(True)
-        self.looping_button.setChecked(self.media_controller.isLooping())
-        self.looping_button.blockSignals(False)
+    # def toggleLooping(self, checked) -> None:
+    #     self.media_controller.toggleLooping(checked)
+    #     self.looping_button.blockSignals(True)
+    #     self.looping_button.setChecked(self.media_controller.isLooping())
+    #     self.looping_button.blockSignals(False)
 
 
     def toggleFollowPlayhead(self) -> None:
         new_state = not self.waveform.follow_playhead
-        self.follow_playhead_button.setChecked(new_state)
+        # self.follow_playhead_button.setChecked(new_state)
         self.action.follow_playhead.setChecked(new_state)
         self.waveform.toggleFollowPlayHead(new_state)
 

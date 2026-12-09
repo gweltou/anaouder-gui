@@ -17,7 +17,7 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 """
 
 import numpy as np
-from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, Qt, QTimer, Signal
+from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, Qt, QTimer, Signal, Slot
 from PySide6.QtGui import (
     QAction,
     QBrush,
@@ -471,6 +471,7 @@ class WaveformWidget(QWidget):
         return False
 
 
+    @Slot(bool)
     def setSelecting(self, checked: bool) -> None:
         self.is_selecting = checked
         self.anchor = -1
