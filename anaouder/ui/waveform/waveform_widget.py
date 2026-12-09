@@ -151,10 +151,6 @@ class WaveformWidget(QWidget):
         self.timer.start(1000 // 30)  # 30 FPS (canvas refresh rate)
 
         # Actions and Keyboard shortcuts
-        self.create_segment_action = QAction(self.tr("Add utterance"), self)
-        self.create_segment_action.setShortcut(shortcuts["segment_from_selection"])
-        self.create_segment_action.triggered.connect(self.newUtteranceFromSelection)
-
         ## We need to add the actions to this widget so the shortcuts are recognized
         self.addAction(self._action.move_head_action)
         self.addAction(self._action.move_tail_action)
@@ -207,11 +203,6 @@ class WaveformWidget(QWidget):
 
     def getSelection(self) -> Segment | None:
         return self._selection
-
-
-    def newUtteranceFromSelection(self):
-        if self.selection_is_active:
-            self.new_utterance_from_selection.emit()
 
 
     def setActive(self, seg_ids: list[SegmentId] | None, is_playing=False) -> None:
@@ -1062,7 +1053,7 @@ class WaveformWidget(QWidget):
 
         if self.selection_is_active:
             # Context menu for selection segment
-            context_menu.addAction(self.create_segment_action)
+            context_menu.addAction(self._action.segment_from_selection)
             context_menu.addAction(self._action.transcribe)
         else:
             # Context menu for regular segment(s)

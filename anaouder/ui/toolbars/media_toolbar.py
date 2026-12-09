@@ -1,17 +1,14 @@
-from PySide6.QtCore import QSignalBlocker, QSize, Qt, Signal
-from PySide6.QtGui import QKeySequence
+from PySide6.QtCore import QSize, Qt, Signal
+from PySide6.QtGui import QAction, QKeySequence
 from PySide6.QtWidgets import (
     QCheckBox,
-    QComboBox,
     QDial,
     QHBoxLayout,
-    QLabel,
     QSizePolicy,
     QWidget,
 )
 
 from anaouder.actions import ActionManager
-from anaouder.services.logger import logger
 from anaouder.settings import (
     BUTTON_LABEL_SIZE,
     BUTTON_MARGIN,
@@ -19,7 +16,6 @@ from anaouder.settings import (
     BUTTON_MEDIA_SIZE,
     BUTTON_SPACING,
     DIAL_SIZE,
-    shortcuts,
 )
 from anaouder.strings import app_strings
 from anaouder.ui.icons import IconWidget, icons
@@ -30,14 +26,7 @@ from anaouder.ui.toolbars.button import ToolbarButton
 class MediaToolbar(QWidget):
     waveform_zoom_out_requested = Signal()
     waveform_zoom_in_requested = Signal()
-    toggle_selecting_requested = Signal(bool)
-    utterance_from_selection_requested = Signal()
-    delete_utterance_requested = Signal()
     snapping_toggled = Signal(bool)
-    looping_toggled = Signal(bool)
-    play_first_requested = Signal()
-    play_previous_requested = Signal()
-    play_next_requested = Signal()
     audio_volume_changed = Signal(int)
     audio_rate_changed = Signal(int)
 
@@ -66,31 +55,12 @@ class MediaToolbar(QWidget):
         # segment_buttons_layout.setContentsMargins(BUTTON_MARGIN, 0, BUTTON_MARGIN, 0)
         segment_buttons_layout.setSpacing(BUTTON_SPACING)
 
-        self.selection_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        self.selection_button.setIcon(icons["select"])
-        self.selection_button.setToolTip(
-            self.tr("Create a selection") + f" &lt;{shortcuts['select'].toString()}&gt;"
-        )
-        self.selection_button.setCheckable(True)
-        self.selection_button.toggled.connect(self.toggle_selecting_requested)
-        segment_buttons_layout.addWidget(self.selection_button)
-
-        self.add_segment_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        self.add_segment_button.setIcon(icons["add_segment"])
-        self.add_segment_button.setToolTip(
-            self.tr("Create segment from selection") + " &lt;A&gt;"
-        )
-        self.add_segment_button.clicked.connect(self.utterance_from_selection_requested)
-        segment_buttons_layout.addWidget(self.add_segment_button)
-
-        self.del_segment_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        self.del_segment_button.setIcon(icons["trash"])
-        self.del_segment_button.setToolTip(
-            self.tr("Delete segment")
-            + f" &lt;{QKeySequence(Qt.Key.Key_Delete).toString()}&gt;/&lt;{QKeySequence(Qt.Key.Key_Backspace).toString()}&gt;"
-        )
-        self.del_segment_button.clicked.connect(self.delete_utterance_requested)
-        segment_buttons_layout.addWidget(self.del_segment_button)
+        for action in (
+            self.action.toggle_selection,
+            self.action.segment_from_selection,
+            self.action.delete_utterance,
+        ):
+            segment_buttons_layout.addWidget(self._media_button(action))
 
         # Snapping checkbox
         segment_buttons_layout.addWidget(IconWidget(icons["magnet"], BUTTON_LABEL_SIZE))
@@ -108,46 +78,14 @@ class MediaToolbar(QWidget):
         play_buttons_layout.setSpacing(BUTTON_SPACING)
         play_buttons_layout.setAlignment(Qt.AlignmentFlag.AlignLeft)
 
-        back_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        back_button.setIcon(icons["back"])
-        back_button.setToolTip(self.tr("Go to first utterance"))
-        back_button.clicked.connect(self.play_first_requested)
-        play_buttons_layout.addWidget(back_button)
-
-        # buttonsLayout.addSpacerItem(QSpacerItem())
-        prev_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        prev_button.setIcon(icons["previous"])
-        shortcut_tooltip_str = shortcuts["play_prev"].toString().replace("Up", "⬆️")
-        prev_button.setToolTip(
-            self.tr("Previous utterance") + f" &lt;{shortcut_tooltip_str}&gt;"
-        )
-        prev_button.setShortcut(shortcuts["play_prev"])
-        prev_button.clicked.connect(self.play_previous_requested)
-        play_buttons_layout.addWidget(prev_button)
-
-        self.play_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        self.play_button.setDefaultAction(self.action.play_pause)
-        play_buttons_layout.addWidget(self.play_button)
-
-        next_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        next_button.setIcon(icons["next"])
-        shortcut_tooltip_str = shortcuts["play_next"].toString().replace("Down", "⬇️")
-        next_button.setToolTip(
-            self.tr("Next utterance") + f" &lt;{shortcut_tooltip_str}&gt;"
-        )
-        next_button.setShortcut(shortcuts["play_next"])
-        next_button.clicked.connect(self.play_next_requested)
-        play_buttons_layout.addWidget(next_button)
-
-        self.looping_button = ToolbarButton(size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE)
-        self.looping_button.setCheckable(True)
-        self.looping_button.setIcon(icons["loop"])
-        self.looping_button.setToolTip(
-            self.tr("Loop") + f" &lt;{shortcuts['loop'].toString()}&gt;"
-        )
-        self.looping_button.setShortcut(shortcuts["loop"])
-        self.looping_button.toggled.connect(self.looping_toggled)
-        play_buttons_layout.addWidget(self.looping_button)
+        for action in (
+            self.action.play_first,
+            self.action.play_previous,
+            self.action.play_pause,
+            self.action.play_next,
+            self.action.loop,
+        ):
+            play_buttons_layout.addWidget(self._media_button(action))
 
         main_layout.addLayout(play_buttons_layout)
 
@@ -193,9 +131,7 @@ class MediaToolbar(QWidget):
 
         ## Follow playhead button
         self.addAction(self.action.follow_playhead)
-        self.follow_playhead_button = ToolbarButton()
-        self.follow_playhead_button.setDefaultAction(self.action.follow_playhead)
-        view_buttons_layout.addWidget(self.follow_playhead_button)
+        view_buttons_layout.addWidget(ToolbarButton(self.action.follow_playhead))
         view_buttons_layout.addSpacing(BUTTON_SPACING)
 
         ## Zoom out
@@ -221,3 +157,9 @@ class MediaToolbar(QWidget):
 
         main_layout.addStretch(1)
         main_layout.addLayout(view_buttons_layout)
+
+
+    def _media_button(self, action: QAction) -> ToolbarButton:
+        return ToolbarButton(
+            action, size=BUTTON_MEDIA_SIZE, icon_size=BUTTON_MEDIA_ICON_SIZE
+        )

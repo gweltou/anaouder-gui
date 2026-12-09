@@ -82,6 +82,10 @@ class ActionManager(QObject):
 
     play_pause_requested = Signal()
     play_segment_requested = Signal()
+    play_first_requested = Signal()
+    play_previous_requested = Signal()
+    play_next_requested = Signal()
+    loop_requested = Signal(bool)
 
     follow_playhead_requested = Signal(bool)
 
@@ -103,6 +107,8 @@ class ActionManager(QObject):
     split_at_playhead_requested = Signal()
     move_segment_head_requested = Signal()
     move_segment_tail_requested = Signal()
+    toggle_selection_requested = Signal(bool)
+    segment_from_selection_requested = Signal()
 
 
     def __init__(self, parent=None):
@@ -231,6 +237,34 @@ class ActionManager(QObject):
         self.play_segment.setShortcut(shortcuts["play_segment"])
         self.play_segment.triggered.connect(self.play_segment_requested.emit)
 
+        self.play_first = QAction(self.tr("Go to first utterance"), self)
+        self.play_first.setIcon(icons["back"])
+        self.play_first.setToolTip(self.play_first.text())
+        self.play_first.triggered.connect(self.play_first_requested.emit)
+
+        self.play_previous = QAction(self.tr("Previous utterance"), self)
+        self.play_previous.setShortcut(shortcuts["play_prev"])
+        self.play_previous.setIcon(icons["previous"])
+        shortcut_str = shortcuts["play_prev"].toString().replace("Up", "⬆️")
+        self.play_previous.setToolTip(f"{self.play_previous.text()} &lt;{shortcut_str}&gt;")
+        self.play_previous.triggered.connect(self.play_previous_requested.emit)
+
+        self.play_next = QAction(self.tr("Next utterance"), self)
+        self.play_next.setShortcut(shortcuts["play_next"])
+        self.play_next.setIcon(icons["next"])
+        shortcut_str = shortcuts["play_next"].toString().replace("Down", "⬇️")
+        self.play_next.setToolTip(f"{self.play_next.text()} &lt;{shortcut_str}&gt;")
+        self.play_next.triggered.connect(self.play_next_requested.emit)
+
+        self.loop = QAction(self.tr("Loop"), self)
+        self.loop.setShortcut(shortcuts["loop"])
+        self.loop.setIcon(icons["loop"])
+        self.loop.setToolTip(
+            f"{self.loop.text()} &lt;{shortcuts['loop'].toString()}&gt;"
+        )
+        self.loop.setCheckable(True)
+        self.loop.toggled.connect(self.loop_requested.emit)
+
         ## Follow playhead
         self.follow_playhead = QAction(self.tr("Follow playhead"), self)
         self.follow_playhead.setShortcut(shortcuts["follow_playhead"])
@@ -266,6 +300,12 @@ class ActionManager(QObject):
         self.delete_segment.triggered.connect(self.delete_segment_requested.emit)
 
         self.delete_utterance = QAction(self.tr("Delete utterance"), self)
+        self.delete_utterance.setIcon(icons["trash"])
+        self.delete_utterance.setToolTip(
+            self.delete_utterance.text()
+            + f" &lt;{QKeySequence(Qt.Key.Key_Delete).toString()}&gt;"
+            + f"/&lt;{QKeySequence(Qt.Key.Key_Backspace).toString()}&gt;"
+        )
         self.delete_utterance.triggered.connect(self.delete_utterance_requested.emit)
 
         # Text actions
@@ -305,3 +345,28 @@ class ActionManager(QObject):
         self.move_tail_action = ActionWithShortcutHint(self.tr("Move segment tail"), self)
         self.move_tail_action.setShortcut(shortcuts["crop_tail"])
         self.move_tail_action.triggered.connect(self.move_segment_tail_requested)
+
+        # Selection actions
+        # Their single-key shortcuts are handled in `WaveformWidget.keyPressEvent`.
+        # The widget context keeps them from firing while typing in the text editor.
+        self.toggle_selection = QAction(self.tr("Create a selection"), self)
+        self.toggle_selection.setShortcut(shortcuts["select"])
+        self.toggle_selection.setShortcutContext(Qt.ShortcutContext.WidgetShortcut)
+        self.toggle_selection.setIcon(icons["select"])
+        self.toggle_selection.setToolTip(
+            f"{self.toggle_selection.text()} &lt;{shortcuts['select'].toString()}&gt;"
+        )
+        self.toggle_selection.setCheckable(True)
+        self.toggle_selection.toggled.connect(self.toggle_selection_requested.emit)
+
+        self.segment_from_selection = QAction(self.tr("Create segment from selection"), self)
+        self.segment_from_selection.setShortcut(shortcuts["segment_from_selection"])
+        self.segment_from_selection.setShortcutContext(Qt.ShortcutContext.WidgetShortcut)
+        self.segment_from_selection.setIcon(icons["add_segment"])
+        self.segment_from_selection.setToolTip(
+            self.segment_from_selection.text()
+            + f" &lt;{shortcuts['segment_from_selection'].toString()}&gt;"
+        )
+        self.segment_from_selection.triggered.connect(
+            self.segment_from_selection_requested.emit
+        )
