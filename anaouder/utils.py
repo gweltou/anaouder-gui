@@ -155,6 +155,7 @@ def extract_metadata(sentence: str) -> tuple[str, dict]:
 
     for match in METADATA_PATTERN.finditer(sentence):
         start, end = match.span()
+        sentence_parts.append(sentence[current_idx:start])
         content = match.group(1).strip()
         if content.strip() == "?":  # Unknown words {?}
             sentence_parts.append(match.group(0))

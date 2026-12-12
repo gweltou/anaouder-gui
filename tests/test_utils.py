@@ -16,6 +16,11 @@ def test_extract_metadata():
             ("Komzoù liammet d'un anv", {"speaker": "GDG"}),
         ),
         ("{key:val }", ("", {"key": "val"})),
+        (
+            "Kevarc'h ! {spk: Malo; gender: m}",
+            ("Kevarc'h !", {"spk": "Malo", "gender": "m"}),
+        ),
+        ("a {?} b {key: val} c", ("a {?} b  c", {"key": "val"})),
     ]
 
     for query, result in cases:
