@@ -167,8 +167,8 @@ class MainWindow(QMainWindow):
             shortcut.activated.connect(crash_exception)
 
         # Load model list for given language
-        self.changeLanguage(DEFAULT_LANGUAGE)
-        # self.recognizer.loadModel(None)
+        # (the first-model prompt is shown by `main()`, once the window is visible)
+        self.loadLanguage(DEFAULT_LANGUAGE)
 
         # Was the application closed properly last time ?
         safely_closed = app_settings.value("safely_closed", True, bool)
@@ -485,9 +485,9 @@ class MainWindow(QMainWindow):
         self.action.insert_em_dash_requested.connect(self.text_widget.insertEmDash)
 
         # Waveform widget
-        # self.waveform.selection_ended.connect(
-        #     lambda: self.action.toggle_selection.setChecked(False)
-        # )
+        self.waveform.selection_ended.connect(
+            lambda: self.action.toggle_selection.setChecked(False)
+        )
         self.waveform.toggle_selection.connect(self.action.toggle_selection.toggle)
         self.waveform.new_utterance_from_selection.connect(
             self.newUtteranceFromSelection
@@ -726,12 +726,17 @@ class MainWindow(QMainWindow):
             self.setWindowTitle(APP_NAME)
 
 
-    def changeLanguage(self, language: str) -> None:
-        logger.debug(f"MainWindow.changeLanguage {language}")
+    def loadLanguage(self, language: str) -> None:
+        """Load a language and refresh its model list, without prompting"""
+        logger.debug(f"MainWindow.loadLanguage {language}")
         # This shouldn't be called when a recognizer worker is running
         lang.loadLanguage(language)
-
         self.top_toolbar.setLanguage(language)
+
+
+    def changeLanguage(self, language: str) -> None:
+        """Switch language on user request"""
+        self.loadLanguage(language)
 
         # Prompt the user to download a model if there is none for the language
         self.promptFirstModel()
@@ -1348,7 +1353,8 @@ class MainWindow(QMainWindow):
 
         dialog.exec()
 
-        self.changeLanguage(old_language)
+        # Refresh the model list, in case models were downloaded or deleted
+        self.loadLanguage(old_language)
 
 
     def showAboutDialog(self):

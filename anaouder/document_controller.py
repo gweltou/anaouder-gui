@@ -40,7 +40,11 @@ from anaouder.interfaces import (
     SegmentId,
     TextEditorInterface,
 )
-from anaouder.services.aligner import SmartSplitError, smart_split_text, smart_split_time
+from anaouder.services.aligner import (
+    SmartSplitError,
+    smart_split_text,
+    smart_split_time,
+)
 from anaouder.services.logger import logger
 from anaouder.strings import app_strings
 from anaouder.ui.waveform.data import Handle

@@ -184,30 +184,41 @@ class TextEditWidget(QTextEdit):
         self.document_controller.updateUtteranceDensity(segment_id)
 
 
-    def appendSentence(self, text: str, segment_id: SegmentId | None) -> QTextBlock:
+    def appendSentence(
+        self,
+        text: str,
+        segment_id: SegmentId | None,
+    ) -> QTextBlock:
         """Insert new utterance at the end of the document"""
         end_position = (
             self.document().characterCount() - 1
         )  # -1 because of implicit newline
-        new_block = self.insertBlock(
+        block = self.insertBlock(
             text,
             {"seg_id": segment_id} if segment_id is not None else None,
             end_position,
         )
-        self.highlighter.rehighlightBlock(new_block)
-        return new_block
+        self.highlighter.rehighlightBlock(block)
+        return block
 
 
-    def insertBlock(self, text: str, data: dict | None, pos: int) -> QTextBlock:
+    def insertBlock(
+        self, text: str, data: dict | None, pos: int
+    ) -> QTextBlock:
         """Insert a block, with user data, at a given position"""
         logger.debug(f"text_widget.insertBlock({text=}, {data=}, {pos=})")
 
         cursor = self.textCursor()
         cursor.setPosition(pos)
-        if pos > 0:  # Account for the first preexisting block
+
+        # The cleared document already holds one empty block: fill it with
+        # the first utterance, then always create a new block, even when
+        # the previous utterances were empty
+        is_first_block = pos == 0
+        if not is_first_block:
             cursor.insertBlock()
 
-        # Escape the special tokens ("<C'HOARZH>", "<LAU>"...)
+        # Escape the special tokens ("<C'HOARZH>", "<LAU>"...) to allow parsing as HTML
         expression = QRegularExpression(r"<([a-zA-Z\']+)>")
         matches = expression.globalMatch(text)
         escaped_string = ""

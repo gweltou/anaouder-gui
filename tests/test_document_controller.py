@@ -114,3 +114,25 @@ def test_subtitle_rules_keep_formatting(main_window):
     main_window.undo_stack.undo()
     block = text_widget.document().findBlockByNumber(1)
     assert text_widget.getBlockHtmlAndMask(block)[0] == original_html
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        [("", [1.0, 2.0]), ("Eil", [3.0, 4.0]), ("Trede", [5.0, 6.0])],
+        [("", [1.0, 2.0]), ("", [3.0, 4.0]), ("Trede", [5.0, 6.0])],
+        [("", None), ("Eil", [3.0, 4.0])],
+        [("Kentañ", [1.0, 2.0]), ("", [3.0, 4.0]), ("Trede", [5.0, 6.0])],
+    ],
+)
+def test_load_data_with_empty_utterances(main_window, data):
+    """Empty utterances keep their own block, so following blocks stay linked to their segments"""
+    controller = main_window.document_controller
+    controller.loadData(data)
+
+    loaded = [
+        (block.text(), controller.getSegment(controller.getBlockId(block)))
+        for block in controller.iterBlocks()
+    ]
+    assert loaded == data
+    assert len(controller.segments) == sum(1 for _, seg in data if seg)
