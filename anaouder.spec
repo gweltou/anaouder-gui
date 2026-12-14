@@ -194,9 +194,9 @@ if platform.system() == "Darwin":
                     'CFBundleTypeRole': 'Viewer',
                     'LSHandlerRank': 'Alternate',
                     'CFBundleTypeExtensions': [
-                        'mkv', 'webm', 'ogg', 'oga', 'ogv', 'opus',
-                        'flac', 'wma', 'wmv', 'avi', 'flv',
-        	            #'ape', 'wv',
+                        'mkv', 'webm', 'ogg', 'opus',
+                        'flac', 'wma', 'wmv', 'avi',
+        	            #'ape', 'wv', 'oga', 'ogv',
                     ],
                 },
             ],

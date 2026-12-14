@@ -10,7 +10,6 @@ from PySide6.QtWidgets import (
 
 from anaouder import lang
 from anaouder.actions import ActionManager
-from anaouder.services.logger import logger
 from anaouder.settings import (
     BUTTON_LABEL_SIZE,
     BUTTON_MARGIN,

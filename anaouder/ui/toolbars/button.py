@@ -2,9 +2,7 @@ from PySide6.QtCore import QSize
 from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QToolButton, QWidget
 
-# In pixels
-BUTTON_SIZE = 32
-BUTTON_ICON_SIZE = 20
+from anaouder.settings import BUTTON_ICON_SIZE, BUTTON_SIZE
 
 _TOOLBAR_BUTTON_STYLE = """
 QToolButton {

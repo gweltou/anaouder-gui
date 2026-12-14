@@ -6,7 +6,7 @@ Last audit: 2026-11-16.
 
 ## How to use this file
 
-- Every task has a **stable number** (`#12`). Refer to it in commits, issues and chat ("fix #12"). Never renumber or reuse a number; new tasks get the next free number. **Highest number used so far: #101** (bump it when you add a task).
+- Every task has a **stable number** (`#12`). Refer to it in commits, issues and chat ("fix #12"). Never renumber or reuse a number; new tasks get the next free number. **Highest number used so far: #102** (bump it when you add a task).
 - **Status marker**: `[ ]` not done · `[~]` doing.
   Mark `[~]` when you start a task. When it is finished (or turns out stale), delete its entry; the commit that fixes it should reference the number, so git history keeps the record.
 - **Severity**: `S1` crash / data loss · `S2` broken feature or wrong result · `S3` annoyance or missing small feature · `S4` cleanup / nice to have.
@@ -64,6 +64,7 @@ Bugs from `docs/TODO.txt` have not been re-reproduced unless stated; `unverified
 - [ ] **#101 · S3 · valid — TXT export drops unaligned text.** `DocumentController.getUtterancesForExport` only collects `ALIGNED` and `METADATA_ONLY` blocks, which is right for SRT/EAF but means a TXT export silently leaves out every `NOT_ALIGNED` utterance (e.g. a transcript typed or pasted before alignment). Decide whether that is intended; if not, give the TXT export its own block filter.
 - [ ] **#97 · S3 · valid — Splitting the first utterance of a document leaves an empty block at the top.** Reproduced: a single block `demat d'an holl` split at char 6 gives `['', 'demat', "d'an holl"]` (with a block before it, the split is clean). `_split_utterance` deletes the block, then inserts both halves `after=True` relative to the cursor, which is left on the empty first block. Undo restores correctly.
 - [ ] **#98 · S3 · valid — `tests/test_text_widget.py::test_copy_paste` fails intermittently (~3 runs in 20, 2026-11-16).** It cuts a random selection and pastes it at a random position 10 times (unseeded `random`), undoes everything, then compares the document state: in some runs the state after undo differs, which points at a real cut/paste/undo bug for some positions. Seed `random` per iteration and log the seed to get a reproducible case, then fix the command at fault.
+- [ ] **#102 · S3 · valid — Lorsqu'on ferme un document qui est en train d'être transcrit (hidden transcription), on devrait arrêter le recognizer, s'il est actif.
 
 ## 4. Code quality (from `TODO` / `XXX` comments)
 
