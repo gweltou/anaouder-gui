@@ -679,18 +679,8 @@
         <translation type="vanished">Suivre la tête de lecture</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="549"/>
-        <source>&amp;File</source>
-        <translation>&amp;Fichier</translation>
-    </message>
-    <message>
         <source>&amp;Open</source>
         <translation type="vanished">&amp;Ouvrir</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="554"/>
-        <source>Open &amp;recent</source>
-        <translation>Documents &amp;récents</translation>
     </message>
     <message>
         <source>&amp;Save</source>
@@ -707,11 +697,6 @@
     <message>
         <source>Import a subtitles file, keep current media</source>
         <translation type="vanished">Importer un fichier de sous-titres, garder le média</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="570"/>
-        <source>&amp;Export as</source>
-        <translation>&amp;Exporter vers</translation>
     </message>
     <message>
         <source>&amp;SubRip (.srt)</source>
@@ -738,23 +723,8 @@
         <translation type="vanished">&amp;Quitter</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="588"/>
-        <source>&amp;Operations</source>
-        <translation>&amp;Opérations</translation>
-    </message>
-    <message>
         <source>&amp;Adapt to subtitles</source>
         <translation type="vanished">&amp;Adapter aux sous-titres</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="631"/>
-        <source>&amp;Display</source>
-        <translation>&amp;Affichage</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="659"/>
-        <source>Coloring</source>
-        <translation>Colorisation</translation>
     </message>
     <message>
         <source>Unaligned sentences</source>
@@ -763,11 +733,6 @@
     <message>
         <source>Speech density</source>
         <translation type="vanished">Densité de la paroles</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="532"/>
-        <source>&amp;Help</source>
-        <translation>A&amp;ide</translation>
     </message>
     <message>
         <source>&amp;About</source>
@@ -928,11 +893,6 @@
         <translation>Erreur de sauvegarde</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="565"/>
-        <source>&amp;Import</source>
-        <translation>&amp;Importer</translation>
-    </message>
-    <message>
         <location filename="../anaouder/main.py" line="1127"/>
         <source>Couldn&apos;t save file to &apos;{filename}&apos;</source>
         <translation>Échec lors de l&apos;enregistrement de &apos;{filename}&apos;</translation>
@@ -960,16 +920,6 @@
     <message>
         <source>&apos;{filepath}&apos; doesn&apos;t exist.</source>
         <translation type="vanished">&apos;{filepath}&apos; n&apos;existe pas.</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="1366"/>
-        <source>No recent files</source>
-        <translation>Pas de fichiers récents</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="1386"/>
-        <source>Clear Recent Files</source>
-        <translation>Effacer les fichiers récents</translation>
     </message>
     <message>
         <location filename="../anaouder/main.py" line="1476"/>
@@ -1047,6 +997,59 @@
         <location filename="../anaouder/main.py" line="2636"/>
         <source>You need to restart the application to update the UI language.</source>
         <translation>Un redémarrage de l&apos;application est nécessaire pour appliquer le changement de langue.</translation>
+    </message>
+</context>
+<context>
+    <name>MainMenuBar</name>
+    <message>
+        <location filename="../anaouder/main.py" line="549"/>
+        <source>&amp;File</source>
+        <translation>&amp;Fichier</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="554"/>
+        <source>Open &amp;recent</source>
+        <translation>Documents &amp;récents</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="565"/>
+        <source>&amp;Import</source>
+        <translation>&amp;Importer</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="570"/>
+        <source>&amp;Export as</source>
+        <translation>&amp;Exporter vers</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="588"/>
+        <source>&amp;Operations</source>
+        <translation>&amp;Opérations</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="631"/>
+        <source>&amp;Display</source>
+        <translation>&amp;Affichage</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="659"/>
+        <source>Coloring</source>
+        <translation>Colorisation</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="532"/>
+        <source>&amp;Help</source>
+        <translation>A&amp;ide</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="1366"/>
+        <source>No recent files</source>
+        <translation>Pas de fichiers récents</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="1386"/>
+        <source>Clear Recent Files</source>
+        <translation>Effacer les fichiers récents</translation>
     </message>
 </context>
 <context>

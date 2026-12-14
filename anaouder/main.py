@@ -25,7 +25,6 @@ Terminology
 """
 
 import argparse
-import os.path
 import re
 import time
 from pathlib import Path
@@ -52,8 +51,6 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QLabel,
     QMainWindow,
-    QMenu,
-    QMenuBar,
     QMessageBox,
     QVBoxLayout,
     QWidget,
@@ -100,6 +97,7 @@ from anaouder.transcriber import TranscriptionService
 from anaouder.ui.about_dialog import AboutDialog
 from anaouder.ui.dialogs import Prompts
 from anaouder.ui.icons import IconWidget, icons, loadIcons, switchIconTheme
+from anaouder.ui.menus import MainMenuBar
 from anaouder.ui.parameters_dialog import ParametersDialog
 from anaouder.ui.text_highlighter import Highlighter
 from anaouder.ui.text_widget import TextEditWidget
@@ -296,7 +294,8 @@ class MainWindow(QMainWindow):
     def _init_ui(self) -> None:
         SPLITTER_SIZE = 10
 
-        self._create_main_menu()
+        self.menu_bar = MainMenuBar(self.action, parent=self)
+        self.setMenuBar(self.menu_bar)
 
         ## ------ Top toolbar
         top_layout = QVBoxLayout()
@@ -458,6 +457,11 @@ class MainWindow(QMainWindow):
         # File Manager
         self.file_manager.recent_files_updated.connect(self.updateRecentFiles)
 
+        # Menu bar
+        self.menu_bar.open_recent_requested.connect(self.onOpenFile)
+        self.menu_bar.clear_recent_requested.connect(self.file_manager.clear_recent_files)
+        self.menu_bar.status_tip_changed.connect(self.statusBar().showMessage)
+
         # Media controller
         self.media_controller.position_changed.connect(self.onPlayerPositionChanged)
         self.media_controller.position_changed.connect(self.media_toolbar.timecode_widget.setTime)
@@ -544,111 +548,6 @@ class MainWindow(QMainWindow):
 
         # Autosave
         self.onSetAutosave(app_settings.value("autosave/checked", True, type=bool))
-
-
-    def _create_main_menu(self) -> None:
-        menu_bar = self.menuBar()
-
-        self._create_file_menu(menu_bar)
-        self._create_operations_menu(menu_bar)
-        self._create_display_menu(menu_bar)
-
-        # deviceMenu = menu_bar.addMenu("Device")
-        # for dev in self.input_devices:
-        #     deviceMenu.addAction(QAction(dev.description(), self))
-
-        help_menu = menu_bar.addMenu(self.tr("&Help"))
-        help_menu.addAction(self.action.show_about)
-
-        for menu in menu_bar.findChildren(QMenu):
-            menu.hovered.connect(self._handle_menu_hover)
-
-
-    def _handle_menu_hover(self, action):
-        # This manually forces the status tip to the status bar.
-        # Necessary for macOS
-        if action and action.statusTip():
-            self.statusBar().showMessage(action.statusTip())
-        else:
-            self.statusBar().clearMessage()
-
-
-    def _create_file_menu(self, menu_bar: QMenuBar) -> None:
-        file_menu = menu_bar.addMenu(self.tr("&File"))
-
-        ## Open
-        file_menu.addAction(self.action.open_file)
-        ## Recent files
-        self.recent_menu = file_menu.addMenu(self.tr("Open &recent"))
-        ## Close file
-        file_menu.addAction(self.action.close_file)
-        file_menu.addSeparator()
-        # -------------------------
-        ## Save / Save As
-        file_menu.addAction(self.action.save)
-        file_menu.addAction(self.action.save_as)
-        file_menu.addSeparator()
-        # -------------------------
-        ## Import / Export Menu
-        import_submenu = file_menu.addMenu(self.tr("&Import"))
-        import_submenu.addAction(self.action.import_media)
-        import_submenu.addAction(self.action.import_subtitles)
-        import_submenu.addAction(self.action.import_rtf)
-
-        export_submenu = file_menu.addMenu(self.tr("&Export as"))
-        export_submenu.addAction(self.action.export_srt)
-        export_submenu.addAction(self.action.export_eaf)
-        export_submenu.addAction(self.action.export_txt)
-        if FUTURE:
-            export_submenu.addAction(self.action.export_audio_segments)
-        file_menu.addSeparator()
-        # -------------------------
-        ## Parameters
-        file_menu.addAction(self.action.open_parameters)
-        file_menu.addSeparator()
-        # -------------------------
-        ## Exit
-        file_menu.addAction(self.action.close_app)
-
-
-    def _create_operations_menu(self, menu_bar: QMenuBar) -> None:
-        # Operation Menu
-        operation_menu = menu_bar.addMenu(self.tr("&Operations"))
-
-        ## Undo / Redo
-        operation_menu.addAction(self.action.undo)
-        operation_menu.addAction(self.action.redo)
-        operation_menu.addSeparator()
-        # -------------------------
-        ## Hidden transcription
-        operation_menu.addAction(self.action.hidden_transcription)
-
-        ## Auto Segment
-        operation_menu.addAction(self.action.auto_segment)
-
-        # Auto Align
-        operation_menu.addAction(self.action.auto_align)
-
-        ## Adapt to subtitle
-        operation_menu.addAction(self.action.adapt_to_subtitles)
-
-        if FUTURE:
-            ## Render frames
-            operation_menu.addAction(self.action.render_frames)
-
-
-    def _create_display_menu(self, menu_bar: QMenuBar) -> None:
-        display_menu = menu_bar.addMenu(self.tr("&Display"))
-
-        display_menu.addAction(self.action.display_video)
-        display_menu.addAction(self.action.display_misspelling)
-        display_menu.addAction(self.action.display_margin)
-        display_menu.addAction(self.action.display_scenes)
-
-        ## Coloring sub-menu
-        coloring_subMenu = display_menu.addMenu(self.tr("Coloring"))
-        coloring_subMenu.addAction(self.action.display_alignment)
-        coloring_subMenu.addAction(self.action.display_density)
 
 
     def promptFirstModel(self) -> None:
@@ -1027,37 +926,9 @@ class MainWindow(QMainWindow):
                 self.action.display_density.trigger()
 
 
-    def updateRecentFiles(self):
-        """Update the recent files submenu"""
-        self.recent_menu.clear()
-
+    def updateRecentFiles(self) -> None:
         recent_files: list[str] = app_settings.value("recent_files", [], type=list)
-
-        if not recent_files:
-            # Show "No recent files" when list is empty
-            no_files_action = QAction(self.tr("No recent files"), self)
-            no_files_action.setEnabled(False)
-            self.recent_menu.addAction(no_files_action)
-        else:
-            for i, filepath in enumerate(recent_files):
-                if not os.path.exists(filepath):
-                    continue
-
-                display_name = os.path.split(filepath)[1]
-
-                action = QAction(display_name, self)
-                action.setStatusTip(filepath)  # Show full path in status bar
-                action.triggered.connect(
-                    lambda checked, f=filepath: self.onOpenFile(Path(f))
-                )
-                self.recent_menu.addAction(action)
-
-            # Add "Clear Recent" option
-            if recent_files:
-                self.recent_menu.addSeparator()
-                clear_action = QAction(self.tr("Clear Recent Files"), self)
-                clear_action.triggered.connect(self.file_manager.clear_recent_files)
-                self.recent_menu.addAction(clear_action)
+        self.menu_bar.setRecentFiles([Path(f) for f in recent_files])
 
 
     def openMediaFile(self, media_path: Path):

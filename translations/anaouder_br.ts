@@ -675,11 +675,6 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../anaouder/main.py" line="549"/>
-        <source>&amp;File</source>
-        <translation>&amp;Restr</translation>
-    </message>
-    <message>
         <source>&amp;Open</source>
         <translation type="vanished">&amp;Digeriñ</translation>
     </message>
@@ -704,27 +699,12 @@
         <translation type="vanished">&amp;Kuitaat</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="588"/>
-        <source>&amp;Operations</source>
-        <translation>&amp;Oberatadennoù</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="631"/>
-        <source>&amp;Display</source>
-        <translation>S&amp;krammañ</translation>
-    </message>
-    <message>
         <source>Unaligned sentences</source>
         <translation type="vanished">Frazennoù anlinennet</translation>
     </message>
     <message>
         <source>Speech density</source>
         <translation type="vanished">Stankter ar gomz</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="532"/>
-        <source>&amp;Help</source>
-        <translation>&amp;Sikour</translation>
     </message>
     <message>
         <source>&amp;About</source>
@@ -747,11 +727,6 @@
     <message>
         <source>Undo</source>
         <translation type="vanished">Dizober</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="554"/>
-        <source>Open &amp;recent</source>
-        <translation>Digeriñ &amp;nevesañ</translation>
     </message>
     <message>
         <source>Redo</source>
@@ -835,16 +810,6 @@
         <translation type="vanished">Dibabit unan :</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="1366"/>
-        <source>No recent files</source>
-        <translation>Teul nevez ebet</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="1386"/>
-        <source>Clear Recent Files</source>
-        <translation>Skarzhañ roll an teulioù nevesañ</translation>
-    </message>
-    <message>
         <source>{n} segments found</source>
         <translation type="vanished">{n} rann kavet</translation>
     </message>
@@ -875,11 +840,6 @@
         <translation type="vanished">Enporzhiañ ur restr istitloù, o virout ar media</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="570"/>
-        <source>&amp;Export as</source>
-        <translation>E&amp;zporzhiañ e stumm</translation>
-    </message>
-    <message>
         <source>&amp;SubRip (.srt)</source>
         <translation type="vanished">Istitloù &amp;SubRip (.srt)</translation>
     </message>
@@ -894,11 +854,6 @@
     <message>
         <source>&amp;Adapt to subtitles</source>
         <translation type="vanished">&amp;Azasaat d&apos;an istitloù</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="659"/>
-        <source>Coloring</source>
-        <translation>Livadur</translation>
     </message>
     <message>
         <source>Italic</source>
@@ -1015,11 +970,6 @@
         <translation>Laoskit evit digeriñ: {}</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="565"/>
-        <source>&amp;Import</source>
-        <translation>E&amp;nporzhiañ</translation>
-    </message>
-    <message>
         <location filename="../anaouder/main.py" line="2439"/>
         <source>Cannot open this file type</source>
         <translation>Ne vez ket lennet ar stumm restr-mañ</translation>
@@ -1047,6 +997,59 @@
     <message>
         <source>dur: {}s</source>
         <translation type="vanished">pad: {}e</translation>
+    </message>
+</context>
+<context>
+    <name>MainMenuBar</name>
+    <message>
+        <location filename="../anaouder/main.py" line="549"/>
+        <source>&amp;File</source>
+        <translation>&amp;Restr</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="554"/>
+        <source>Open &amp;recent</source>
+        <translation>Digeriñ &amp;nevesañ</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="565"/>
+        <source>&amp;Import</source>
+        <translation>E&amp;nporzhiañ</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="570"/>
+        <source>&amp;Export as</source>
+        <translation>E&amp;zporzhiañ e stumm</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="588"/>
+        <source>&amp;Operations</source>
+        <translation>&amp;Oberatadennoù</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="631"/>
+        <source>&amp;Display</source>
+        <translation>S&amp;krammañ</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="659"/>
+        <source>Coloring</source>
+        <translation>Livadur</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="532"/>
+        <source>&amp;Help</source>
+        <translation>&amp;Sikour</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="1366"/>
+        <source>No recent files</source>
+        <translation>Teul nevez ebet</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="1386"/>
+        <source>Clear Recent Files</source>
+        <translation>Skarzhañ roll an teulioù nevesañ</translation>
     </message>
 </context>
 <context>
