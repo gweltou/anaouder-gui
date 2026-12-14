@@ -205,6 +205,51 @@
         <source>Move segment tail</source>
         <translation>Fiñval lost ar rann</translation>
     </message>
+    <message>
+        <location filename="../anaouder/main.py" line="634"/>
+        <source>&amp;Video</source>
+        <translation>&amp;Video</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="641"/>
+        <source>&amp;Misspelling</source>
+        <translation>&amp;Gwiriañ ar reizhskrivañ</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="647"/>
+        <source>Subtitle margin</source>
+        <translation>Marz istitloù</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="653"/>
+        <source>Scenes transitions</source>
+        <translation>Cheñch senennoù</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="599"/>
+        <source>Auto &amp;Segment</source>
+        <translation>&amp;Didroc&apos;hañ emgefreek</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="601"/>
+        <source>Find segments based on sound activity</source>
+        <translation>Kavout ar rannoù son hervez an ehanoù</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="610"/>
+        <source>Adapt to &amp;subtitles</source>
+        <translation>Azasaat d&apos;an &amp;istitloù</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="612"/>
+        <source>Apply subtitles rules to the segments</source>
+        <translation>Kemmañ ar rannoù hag and destenn hervez reolennoù an istitlañ</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="619"/>
+        <source>&amp;Render frames</source>
+        <translation>&amp;Krouiñ ar skeudennoù</translation>
+    </message>
 </context>
 <context>
     <name>AdaptDialog</name>
@@ -669,11 +714,6 @@
         <translation>S&amp;krammañ</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="647"/>
-        <source>Subtitle margin</source>
-        <translation>Marz istitloù</translation>
-    </message>
-    <message>
         <source>Unaligned sentences</source>
         <translation type="vanished">Frazennoù anlinennet</translation>
     </message>
@@ -698,11 +738,6 @@
         <location filename="../anaouder/main.py" line="741"/>
         <source>Speech-to-text model</source>
         <translation>Patrom digejañ ar vouezh</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="653"/>
-        <source>Scenes transitions</source>
-        <translation>Cheñch senennoù</translation>
     </message>
     <message>
         <location filename="../anaouder/main.py" line="750"/>
@@ -857,38 +892,8 @@
         <translation type="vanished">Un teul skrid simpl, hep framm</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="599"/>
-        <source>Auto &amp;Segment</source>
-        <translation>&amp;Didroc&apos;hañ emgefreek</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="601"/>
-        <source>Find segments based on sound activity</source>
-        <translation>Kavout ar rannoù son hervez an ehanoù</translation>
-    </message>
-    <message>
         <source>&amp;Adapt to subtitles</source>
         <translation type="vanished">&amp;Azasaat d&apos;an istitloù</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="612"/>
-        <source>Apply subtitles rules to the segments</source>
-        <translation>Kemmañ ar rannoù hag and destenn hervez reolennoù an istitlañ</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="619"/>
-        <source>&amp;Render frames</source>
-        <translation>&amp;Krouiñ ar skeudennoù</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="634"/>
-        <source>&amp;Video</source>
-        <translation>&amp;Video</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="641"/>
-        <source>&amp;Misspelling</source>
-        <translation>&amp;Gwiriañ ar reizhskrivañ</translation>
     </message>
     <message>
         <location filename="../anaouder/main.py" line="659"/>
@@ -1013,11 +1018,6 @@
         <location filename="../anaouder/main.py" line="565"/>
         <source>&amp;Import</source>
         <translation>E&amp;nporzhiañ</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="610"/>
-        <source>Adapt to &amp;subtitles</source>
-        <translation>Azasaat d&apos;an &amp;istitloù</translation>
     </message>
     <message>
         <location filename="../anaouder/main.py" line="2439"/>

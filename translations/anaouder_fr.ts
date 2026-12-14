@@ -205,6 +205,51 @@
         <source>Move segment tail</source>
         <translation>Déplacer la fin du segment</translation>
     </message>
+    <message>
+        <location filename="../anaouder/main.py" line="634"/>
+        <source>&amp;Video</source>
+        <translation>&amp;Vidéo</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="641"/>
+        <source>&amp;Misspelling</source>
+        <translation>&amp;Auto-correction</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="647"/>
+        <source>Subtitle margin</source>
+        <translation>&amp;Marge des sous-titres</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="653"/>
+        <source>Scenes transitions</source>
+        <translation>Transition des scènes</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="599"/>
+        <source>Auto &amp;Segment</source>
+        <translation>&amp;Segmentation automatique</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="601"/>
+        <source>Find segments based on sound activity</source>
+        <translation>Détection des segments d&apos;après silences</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="610"/>
+        <source>Adapt to &amp;subtitles</source>
+        <translation>A&amp;dapter aux sous-titres</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="612"/>
+        <source>Apply subtitles rules to the segments</source>
+        <translation>Appliques les règles de sous-titrage</translation>
+    </message>
+    <message>
+        <location filename="../anaouder/main.py" line="619"/>
+        <source>&amp;Render frames</source>
+        <translation>&amp;Rendu des images</translation>
+    </message>
 </context>
 <context>
     <name>AdaptDialog</name>
@@ -698,48 +743,13 @@
         <translation>&amp;Opérations</translation>
     </message>
     <message>
-        <location filename="../anaouder/main.py" line="599"/>
-        <source>Auto &amp;Segment</source>
-        <translation>&amp;Segmentation automatique</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="601"/>
-        <source>Find segments based on sound activity</source>
-        <translation>Détection des segments d&apos;après silences</translation>
-    </message>
-    <message>
         <source>&amp;Adapt to subtitles</source>
         <translation type="vanished">&amp;Adapter aux sous-titres</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="612"/>
-        <source>Apply subtitles rules to the segments</source>
-        <translation>Appliques les règles de sous-titrage</translation>
     </message>
     <message>
         <location filename="../anaouder/main.py" line="631"/>
         <source>&amp;Display</source>
         <translation>&amp;Affichage</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="634"/>
-        <source>&amp;Video</source>
-        <translation>&amp;Vidéo</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="641"/>
-        <source>&amp;Misspelling</source>
-        <translation>&amp;Auto-correction</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="647"/>
-        <source>Subtitle margin</source>
-        <translation>&amp;Marge des sous-titres</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="653"/>
-        <source>Scenes transitions</source>
-        <translation>Transition des scènes</translation>
     </message>
     <message>
         <location filename="../anaouder/main.py" line="659"/>
@@ -921,16 +931,6 @@
         <location filename="../anaouder/main.py" line="565"/>
         <source>&amp;Import</source>
         <translation>&amp;Importer</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="610"/>
-        <source>Adapt to &amp;subtitles</source>
-        <translation>A&amp;dapter aux sous-titres</translation>
-    </message>
-    <message>
-        <location filename="../anaouder/main.py" line="619"/>
-        <source>&amp;Render frames</source>
-        <translation>&amp;Rendu des images</translation>
     </message>
     <message>
         <location filename="../anaouder/main.py" line="1127"/>

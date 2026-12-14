@@ -76,6 +76,10 @@ class ActionManager(QObject):
 
     display_alignment_requested = Signal()
     display_density_requested = Signal()
+    display_video_requested = Signal(bool)
+    display_misspelling_requested = Signal(bool)
+    display_margin_requested = Signal(bool)
+    display_scenes_requested = Signal(bool)
 
     undo_requested = Signal()
     redo_requested = Signal()
@@ -92,6 +96,9 @@ class ActionManager(QObject):
     transcribe_requested = Signal(bool)
     transcribe_hidden_requested = Signal(bool)
     request_auto_align = Signal()
+    auto_segment_requested = Signal()
+    adapt_to_subtitles_requested = Signal()
+    render_frames_requested = Signal()
 
     show_about_requested = Signal()
     delete_segment_requested = Signal()
@@ -207,6 +214,23 @@ class ActionManager(QObject):
         coloring_action_group.addAction(self.display_alignment)
         coloring_action_group.addAction(self.display_density)
 
+        self.display_video = QAction(self.tr("&Video"), self)
+        self.display_video.setCheckable(True)
+        self.display_video.setChecked(False)
+        self.display_video.toggled.connect(self.display_video_requested.emit)
+
+        self.display_misspelling = QAction(self.tr("&Misspelling"), self)
+        self.display_misspelling.setCheckable(True)
+        self.display_misspelling.toggled.connect(self.display_misspelling_requested.emit)
+
+        self.display_margin = QAction(self.tr("Subtitle margin"), self)
+        self.display_margin.setCheckable(True)
+        self.display_margin.toggled.connect(self.display_margin_requested.emit)
+
+        self.display_scenes = QAction(self.tr("Scenes transitions"), self)
+        self.display_scenes.setCheckable(True)
+        self.display_scenes.toggled.connect(self.display_scenes_requested.emit)
+
         # About menu actions
         self.show_about = QAction(self.tr("&About"), self)
         self.show_about.triggered.connect(self.show_about_requested.emit)
@@ -294,6 +318,20 @@ class ActionManager(QObject):
 
         self.auto_align = QAction(self.tr("&Auto align"), self)
         self.auto_align.triggered.connect(self.request_auto_align.emit)
+
+        # Operations
+        self.auto_segment = QAction(self.tr("Auto &Segment"), self)
+        self.auto_segment.setStatusTip(self.tr("Find segments based on sound activity"))
+        self.auto_segment.triggered.connect(self.auto_segment_requested.emit)
+
+        self.adapt_to_subtitles = QAction(self.tr("Adapt to &subtitles"), self)
+        self.adapt_to_subtitles.setStatusTip(
+            self.tr("Apply subtitles rules to the segments")
+        )
+        self.adapt_to_subtitles.triggered.connect(self.adapt_to_subtitles_requested.emit)
+
+        self.render_frames = QAction(self.tr("&Render frames"), self)
+        self.render_frames.triggered.connect(self.render_frames_requested.emit)
 
         # Segments actions
         self.delete_segment = QAction(f"{self.tr('Delete audio segment')}", self)

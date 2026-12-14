@@ -405,6 +405,16 @@ class MainWindow(QMainWindow):
         # Display menu
         self.action.display_alignment_requested.connect(self.toggleColorAlignment)
         self.action.display_density_requested.connect(self.toggleColorDensity)
+        self.action.display_video_requested.connect(self.toggleVideo)
+        self.action.display_misspelling_requested.connect(self.toggleMisspelling)
+        self.action.display_margin_requested.connect(self.text_widget.toggleTextMargin)
+        self.action.display_scenes_requested.connect(self.toggleSceneDetect)
+
+        # Operations menu
+        self.action.auto_segment_requested.connect(self.onAutoSegment)
+        self.action.adapt_to_subtitles_requested.connect(self.adaptToSubtitle)
+        if FUTURE:
+            self.action.render_frames_requested.connect(self.showRenderDialog)
 
         self.action.show_parameters_requested.connect(self.showParametersDialog)
         self.action.show_about_requested.connect(self.showAboutDialog)
@@ -614,64 +624,26 @@ class MainWindow(QMainWindow):
         operation_menu.addAction(self.action.hidden_transcription)
 
         ## Auto Segment
-        auto_segment_action = QAction(self.tr("Auto &Segment"), self)
-        auto_segment_action.setStatusTip(
-            self.tr("Find segments based on sound activity")
-        )
-        auto_segment_action.triggered.connect(self.onAutoSegment)
-        operation_menu.addAction(auto_segment_action)
+        operation_menu.addAction(self.action.auto_segment)
 
         # Auto Align
         operation_menu.addAction(self.action.auto_align)
 
         ## Adapt to subtitle
-        adapt_to_subtitle_action = QAction(self.tr("Adapt to &subtitles"), self)
-        adapt_to_subtitle_action.setStatusTip(
-            self.tr("Apply subtitles rules to the segments")
-        )
-        adapt_to_subtitle_action.triggered.connect(self.adaptToSubtitle)
-        operation_menu.addAction(adapt_to_subtitle_action)
+        operation_menu.addAction(self.action.adapt_to_subtitles)
 
         if FUTURE:
             ## Render frames
-            render_frames_action = QAction(self.tr("&Render frames"), self)
-            from anaouder.ui.render_dialog import RenderCaptionsDialog
-
-            render_frames_action.triggered.connect(
-                lambda: RenderCaptionsDialog(
-                    self, self.document_controller, self.media_controller
-                ).exec()
-            )
-            operation_menu.addAction(render_frames_action)
+            operation_menu.addAction(self.action.render_frames)
 
 
     def _create_display_menu(self, menu_bar: QMenuBar) -> None:
         display_menu = menu_bar.addMenu(self.tr("&Display"))
 
-        # Toggle Video widget
-        self.toggle_video_action = QAction(self.tr("&Video"), self)
-        self.toggle_video_action.setCheckable(True)
-        self.toggle_video_action.setChecked(False)
-        self.toggle_video_action.toggled.connect(self.toggleVideo)
-        display_menu.addAction(self.toggle_video_action)
-
-        # Misspelling
-        self.toggle_misspelling_action = QAction(self.tr("&Misspelling"), self)
-        self.toggle_misspelling_action.setCheckable(True)
-        self.toggle_misspelling_action.toggled.connect(self.toggleMisspelling)
-        display_menu.addAction(self.toggle_misspelling_action)
-
-        # Text margin
-        self.toggle_margin_action = QAction(self.tr("Subtitle margin"), self)
-        self.toggle_margin_action.setCheckable(True)
-        self.toggle_margin_action.toggled.connect(self.text_widget.toggleTextMargin)
-        display_menu.addAction(self.toggle_margin_action)
-
-        # Scene change detection
-        self.scene_detect_action = QAction(self.tr("Scenes transitions"), self)
-        self.scene_detect_action.setCheckable(True)
-        self.scene_detect_action.toggled.connect(self.toggleSceneDetect)
-        display_menu.addAction(self.scene_detect_action)
+        display_menu.addAction(self.action.display_video)
+        display_menu.addAction(self.action.display_misspelling)
+        display_menu.addAction(self.action.display_margin)
+        display_menu.addAction(self.action.display_scenes)
 
         ## Coloring sub-menu
         coloring_subMenu = display_menu.addMenu(self.tr("Coloring"))
@@ -1008,10 +980,10 @@ class MainWindow(QMainWindow):
             "playhead_pos": self.media_controller.getCurrentPosition(),
             "waveform_pos": self.waveform.view.t_left,
             "waveform_pps": self.waveform.view.ppsec,
-            "show_scenes": self.scene_detect_action.isChecked(),
-            "show_margin": self.toggle_margin_action.isChecked(),
-            "video_open": self.toggle_video_action.isChecked(),
-            "show_misspelling": self.toggle_misspelling_action.isChecked(),
+            "show_scenes": self.action.display_scenes.isChecked(),
+            "show_margin": self.action.display_margin.isChecked(),
+            "video_open": self.action.display_video.isChecked(),
+            "show_misspelling": self.action.display_misspelling.isChecked(),
             "coloring_mode": self.text_widget.highlighter.getMode().value,
         }
         print(f"{doc_metadata=}")
@@ -1023,7 +995,7 @@ class MainWindow(QMainWindow):
         logger.debug(f"{doc_metadata=}")
 
         if "video_open" in doc_metadata:
-            self.toggle_video_action.setChecked(doc_metadata["video_open"])
+            self.action.display_video.setChecked(doc_metadata["video_open"])
         if "cursor_pos" in doc_metadata:
             cursor = self.text_widget.textCursor()
             cursor.setPosition(doc_metadata["cursor_pos"])
@@ -1042,11 +1014,11 @@ class MainWindow(QMainWindow):
                 0, lambda: self.media_controller.seekTo(doc_metadata["playhead_pos"])
             )
         if "show_scenes" in doc_metadata and doc_metadata["show_scenes"] == True:
-            self.scene_detect_action.setChecked(True)
+            self.action.display_scenes.setChecked(True)
         if "show_margin" in doc_metadata:
-            self.toggle_margin_action.setChecked(doc_metadata["show_margin"])
+            self.action.display_margin.setChecked(doc_metadata["show_margin"])
         if "show_misspelling" in doc_metadata:
-            self.toggle_misspelling_action.setChecked(doc_metadata["show_misspelling"])
+            self.action.display_misspelling.setChecked(doc_metadata["show_misspelling"])
         if "coloring_mode" in doc_metadata:
             color_mode = Highlighter.ColorMode(doc_metadata["coloring_mode"])
             if color_mode == Highlighter.ColorMode.ALIGNMENT:
@@ -1094,8 +1066,8 @@ class MainWindow(QMainWindow):
         Should be called after loading the document (to open the Video Widget)
         """
         # Stop the scene detector
-        if self.scene_detect_action.isChecked():
-            self.scene_detect_action.setChecked(False)
+        if self.action.display_scenes.isChecked():
+            self.action.display_scenes.setChecked(False)
 
         # Stop the recognizer
         self.recognizer.stop()
@@ -1160,7 +1132,7 @@ class MainWindow(QMainWindow):
         if "fps" in media_metadata:
             # It is a video media file
             # Enable relevant actions
-            self.scene_detect_action.setEnabled(True)
+            self.action.display_scenes.setEnabled(True)
 
             self.waveform.fps = media_metadata["fps"]
 
@@ -1172,11 +1144,11 @@ class MainWindow(QMainWindow):
             self.status_media_fps_label.setToolTip(self.tr("Video framerate"))
 
             # Open Video Widget
-            self.toggle_video_action.setChecked(True)
+            self.action.display_video.setChecked(True)
         else:
             # It is an audio only media
             # Disable unusable actions
-            self.scene_detect_action.setEnabled(False)
+            self.action.display_scenes.setEnabled(False)
 
             self.media_toolbar.timecode_widget.setFps(100)
 
@@ -1767,6 +1739,12 @@ class MainWindow(QMainWindow):
         # its action again whenever the action changes (icon, tooltip...)
         self.action.undo.setEnabled(index > 0)
         self.action.redo.setEnabled(index < self.undo_stack.count())
+
+
+    def showRenderDialog(self) -> None:
+        from anaouder.ui.render_dialog import RenderCaptionsDialog
+
+        RenderCaptionsDialog(self, self.document_controller, self.media_controller).exec()
 
 
     def onAutoSegment(self) -> None:
